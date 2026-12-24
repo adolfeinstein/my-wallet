@@ -62,6 +62,7 @@ textarea{width:100%;margin:8px 0;font:inherit;font-size:16px;background:var(--ca
 <div class="big" id="today">…</div>
 <div class="mut" id="compare"></div>
 <div id="hero"><div id="jar" aria-hidden="true"><div id="water"></div></div><div id="mood"></div></div>
+<button id="remind" hidden>مدتی است پشتیبان نگرفته‌ای. برای گرفتنش بزن.</button>
 
 <div class="box">
 <div class="row"><button id="tIn" class="on">درآمد</button><button id="tOut">هزینه</button></div>
@@ -236,6 +237,12 @@ $('iSave').onclick=()=>{
   cfg={...cfg,items:same?old.map(x=>x.id===same.id?it:x):[...old,it]};
   editItem=null;$('iName').value=$('iAmt').value=$('iMax').value='';$('iMsg').textContent='ذخیره شد.';saveCfg();
 };
+function remind(){
+  let at=0;try{at=Number(localStorage.getItem('bakAt'))}catch{}
+  at=at||Math.min(Date.now(),...entries.map(e=>e.at));
+  $('remind').hidden=Date.now()-at<21*864e5;
+}
+$('remind').onclick=()=>$('backup').scrollIntoView({block:'center'});
 function render(){
   if(cfg.cur!=='یورو'){
     if(cfg.unit!=='t')cfg={...cfg,unit:'t',cur:'تومان',items:(cfg.items||[]).length?cfg.items.map(i=>({...i,amt:i.amt/10,max:i.max/10})):cfg.items||null,bal:cfg.bal?{...cfg.bal,start:cfg.bal.start/10}:null};
@@ -259,6 +266,7 @@ function render(){
   renderCal();
   renderBal();
   renderItems();
+  remind();
   const m=entries.filter(e=>monthKey(e.date)===monthKey(ago(0)));
   const inc=sum(m,'in');
   $('month').textContent='درآمد '+money(inc)+'، هزینه '+money(sum(m,'out'))+'، سود '+money(net(m));
@@ -316,15 +324,22 @@ $('save').onclick=async()=>{
 };
 $('backup').onclick=async()=>{
   if(!ready)return;
-  $('bak').value=JSON.stringify(entries);
+  $('bak').value=JSON.stringify({entries,cfg:{items:cfg.items||null,bal:cfg.bal||null}});
+  try{localStorage.setItem('bakAt',Date.now())}catch{}
+  $('remind').hidden=true;
   try{await navigator.clipboard.writeText($('bak').value);$('bakMsg').textContent='کپی شد. در Notes بچسبان و نگهش دار.'}
   catch{$('bak').select();$('bakMsg').textContent='متن داخل کادر را دستی کپی کن.'}
 };
 $('restore').onclick=async()=>{
   if(!ready)return;
   try{
-    const list=JSON.parse($('bak').value).filter(e=>/^[a-z]\d+$/.test(e.id)&&(e.type==='in'||e.type==='out')&&e.amount>0&&/^\d{4}-\d\d-\d\d$/.test(e.date));
-    if(!list.length)throw 0;
+    const data=JSON.parse($('bak').value),saved=data.cfg||{};
+    const list=(Array.isArray(data)?data:data.entries).filter(e=>/^[a-z]\d+$/.test(e.id)&&(e.type==='in'||e.type==='out')&&e.amount>0&&/^\d{4}-\d\d-\d\d$/.test(e.date));
+    if(!list.length&&!saved.items&&!saved.bal)throw 0;
+    const patch={};
+    if(Array.isArray(saved.items))patch.items=saved.items.filter(i=>i&&typeof i.name==='string'&&i.amt>=0&&i.max>=0);
+    if(saved.bal&&Number.isFinite(saved.bal.start))patch.bal=saved.bal;
+    cfg={...cfg,...patch};await saveCfg();
     if(local){const ids=new Set(list.map(e=>e.id));entries=[...entries.filter(e=>!ids.has(e.id)),...list];persist();render()}
     else for(const {id,...e} of list)await col.doc(id).set(e);
     $('bak').value='';$('bakMsg').textContent=fmt(list.length)+' ثبت بازیابی شد.';
