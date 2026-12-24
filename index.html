@@ -47,11 +47,17 @@ li button{width:auto;padding:4px 10px;font-size:.8rem}
 #cal button.neg{background:var(--out);color:var(--card)}
 #cal button.now{border:2px solid var(--gold)}
 textarea{width:100%;margin:8px 0;font:inherit;font-size:16px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px}
+#quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#cyl{display:flex;flex-wrap:wrap;gap:12px}
+.cyl{width:calc(33.3% - 8px);text-align:center;font-size:.85rem}
+.tube{width:64px;height:110px;margin:auto;border:3px solid var(--line);border-radius:10px 10px 22px 22px;position:relative;overflow:hidden;background:var(--card)}
+.tube i{position:absolute;left:-75%;width:250%;height:160px;border-radius:42%;animation:spin 6s linear infinite}
+@media (prefers-reduced-motion:reduce){.tube i{animation:none;border-radius:0}}
 </style>
 </head>
 <body>
 <main>
-<div class="row"><h1>دفتر درآمد</h1><select id="cur" style="width:auto" aria-label="واحد پول"><option>ریال</option><option>یورو</option></select></div>
+<div class="row"><h1>دفتر درآمد</h1><select id="cur" style="width:auto" aria-label="واحد پول"><option>تومان</option><option>یورو</option></select></div>
 <div class="mut">سود امروز</div>
 <div class="big" id="today">…</div>
 <div class="mut" id="compare"></div>
@@ -64,9 +70,23 @@ textarea{width:100%;margin:8px 0;font:inherit;font-size:16px;background:var(--ca
 <input id="date" type="date" aria-label="تاریخ">
 <select id="cat" aria-label="دسته‌ی هزینه" hidden><option>خوراک</option><option>رفت‌وآمد</option><option>خانه</option><option>قبض</option><option>خرید</option><option>تفریح</option><option>سایر</option></select>
 <button class="go" id="save" disabled>ثبت</button>
-<div class="row" id="quick"><button class="q" data-name="اینترنت" data-amt="800000" data-cat="قبض" disabled>اینترنت<br>۸۰۰٬۰۰۰</button><button class="q" data-name="کانفیگ" data-amt="1000000" data-cat="قبض" disabled>کانفیگ<br>۱٬۰۰۰٬۰۰۰</button><button class="q" data-name="قهوه" data-amt="1400000" data-cat="خوراک" disabled>قهوه<br>۱٬۴۰۰٬۰۰۰</button></div>
+<div id="quick"></div>
 <div class="mut" id="msg" role="status">در حال بارگذاری…</div>
 </div>
+
+<div class="box"><button id="balOn">فعال کردن موجودی حساب (اختیاری)</button>
+<div id="balSetup" hidden><input id="balStart" inputmode="numeric" placeholder="موجودی الان حساب"><div class="mut" id="balWords"></div><button class="go" id="balSave">شروع</button></div>
+<div id="balView" hidden><div class="mut">موجودی حساب</div><div class="big" id="balNow"></div><div id="balData" class="mut"></div><button id="balOff">خاموش کردن موجودی</button></div></div>
+
+<h2>سقف خرج این ماه</h2>
+<div class="box"><div id="cyl"></div>
+<button id="manage">افزودن و ویرایش دکمه‌ها</button>
+<div id="panel" hidden><ul id="items"></ul>
+<input id="iName" placeholder="نام (مثلاً قهوه)">
+<input id="iAmt" inputmode="numeric" placeholder="قیمت هر بار (تومان، اختیاری)">
+<input id="iMax" inputmode="numeric" placeholder="سقف خرج ماهانه (تومان)">
+<select id="iCat" aria-label="دسته"></select>
+<button class="go" id="iSave">ذخیره‌ی دکمه</button><div class="mut" id="iMsg" role="status"></div></div></div>
 
 <h2>این ماه</h2>
 <div class="box">
@@ -95,7 +115,7 @@ textarea{width:100%;margin:8px 0;font:inherit;font-size:16px;background:var(--ca
 </main>
 <script>
 const $=id=>document.getElementById(id);
-let entries=[],cfg={goal:0,cur:'ریال'},type='in',col=null,local=false,ready=false;
+let entries=[],cfg={goal:0,cur:'تومان',unit:'t'},type='in',col=null,local=false,ready=false;
 const latin=s=>s.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[,٬\/\s]/g,'').replace('٫','.');
 const num=s=>Number(latin(s))||0;
 const fmt=n=>n.toLocaleString('fa-IR',{maximumFractionDigits:2});
@@ -140,11 +160,87 @@ function group(){
   const [i,f]=latin($('amt').value).replace(/[^0-9.]/g,'').split('.');
   $('amt').value=i.replace(/\B(?=(\d{3})+(?!\d))/g,'/')+(f===undefined?'':'.'+f);
 }
-function showWords(){group();const rial=cfg.cur!=='یورو',n=num($('amt').value),w=words(rial?Math.floor(n/10):n);$('words').textContent=w?w+' '+(rial?'تومان':cfg.cur):''}
+function showWords(){group();const n=num($('amt').value),w=words(n);$('words').textContent=w?w+' '+cfg.cur:''}
 $('amt').oninput=showWords;
+function renderBal(){
+  const b=cfg.bal;
+  $('balView').hidden=!b;$('balOn').hidden=!!b;
+  if(!b)return;
+  $('balSetup').hidden=true;
+  const a=entries.filter(e=>e.at>b.at&&e.date>=b.date),i=sum(a,'in'),o=sum(a,'out'),now=b.start+i-o;
+  $('balNow').textContent=money(now);$('balNow').className='big '+(now<0?'out':'in');
+  const days=Math.round((new Date(ago(0))-new Date(b.date))/864e5)+1,daily=Math.round(o/days);
+  const lines=['واریز از شروع: '+money(i),'برداشت از شروع: '+money(o),'تغییر موجودی: '+(i<o?'کاهش ':'افزایش ')+money(Math.abs(i-o)),'میانگین خرج روزانه: '+money(daily)];
+  if(daily>0&&now>0)lines.push('با همین خرج و بدون واریز جدید، حدود '+fmt(Math.floor(now/daily))+' روز دیگر کافی است.');
+  $('balData').replaceChildren(...lines.map(t=>el('div',t)));
+}
+$('balOn').onclick=()=>{$('balSetup').hidden=!$('balSetup').hidden};
+$('balStart').oninput=()=>{
+  const s=latin($('balStart').value).replace(/\D/g,''),w=words(Number(s));
+  $('balStart').value=s.replace(/\B(?=(\d{3})+(?!\d))/g,'/');
+  $('balWords').textContent=w?w+' '+cfg.cur:'';
+};
+$('balSave').onclick=()=>{
+  if(!ready||!$('balStart').value)return;
+  cfg={...cfg,bal:{start:num($('balStart').value),at:Date.now(),date:ago(0)}};
+  $('balStart').value=$('balWords').textContent='';saveCfg();
+};
+$('balOff').onclick=()=>{
+  const b=$('balOff');
+  if(b.textContent!=='مطمئنی؟'){b.textContent='مطمئنی؟';return}
+  b.textContent='خاموش کردن موجودی';
+  cfg={...cfg,bal:null};saveCfg();
+};
+const defaults=[{id:'net',name:'اینترنت',amt:80000,cat:'قبض',max:0},{id:'cfg',name:'کانفیگ',amt:100000,cat:'قبض',max:0},{id:'coffee',name:'قهوه',amt:140000,cat:'خوراک',max:0}];
+const items=()=>[...new Map((cfg.items||defaults).map(i=>[i.name,i])).values()];
+let editItem=null,pending=null;
+$('iCat').innerHTML=$('cat').innerHTML;
+async function addQuick(it,btn){
+  if(!ready)return;
+  if(!it.amt){$('tOut').click();$('cat').value=it.cat;pending=it;$('msg').textContent='مبلغ '+it.name+' را وارد کن و ثبت را بزن.';$('amt').focus();return}
+  const e={type:'out',amount:it.amt,cat:it.cat,name:it.name,item:it.id,date:ago(0),at:Date.now()},id='q'+e.at;
+  btn.disabled=true;
+  try{
+    if(local){entries.push({...e,id});persist();render()}else await col.doc(id).set(e);
+    $('msg').textContent=it.name+' به هزینه‌های امروز اضافه شد.';
+  }catch{$('msg').textContent='ثبت نشد؛ دوباره امتحان کن.'}
+  setTimeout(()=>btn.disabled=false,800);
+}
+function renderItems(){
+  $('quick').replaceChildren(...items().map(it=>{const b=el('button',it.name);b.append(el('div',it.amt?fmt(it.amt):'مبلغ دلخواه','mut'));b.onclick=()=>addQuick(it,b);return b}));
+  const month=entries.filter(e=>e.type==='out'&&monthKey(e.date)===monthKey(ago(0)));
+  const capped=items();
+  $('cyl').replaceChildren(...(capped.length?capped.map(it=>{
+    const spent=month.filter(e=>e.item===it.id||e.name===it.name).reduce((x,e)=>x+e.amount,0),p=it.max?spent/it.max:0;
+    const box=el('div','','cyl'),tube=el('div','','tube'),water=el('i','');
+    water.style.background=p>=1?'var(--out)':p>=0.8?'var(--gold)':'var(--in)';
+    water.style.top=(100-Math.min(p,1)*92)+'%';water.hidden=!p;tube.append(water);
+    box.append(tube,el('b',it.name),el('div',it.max?fmt(Math.round(p*100))+'٪':'بدون سقف'),el('div',!it.max?'خرج: '+fmt(spent):p>1?fmt(spent-it.max)+' بیشتر از سقف':fmt(it.max-spent)+' مانده',p>1?'out':'mut'));
+    return box}):[el('div','هنوز موردی نداری؛ از دکمه‌ی پایین اضافه کن.','mut')]));
+  $('items').replaceChildren(...items().map(it=>{
+    const li=el('li',''),btns=el('div',''),ed=el('button','ویرایش'),del=el('button','حذف');
+    ed.onclick=()=>{editItem=it.id;$('iName').value=it.name;$('iAmt').value=it.amt||'';$('iMax').value=it.max||'';$('iCat').value=it.cat;groupInput($('iAmt'));groupInput($('iMax'));$('iMsg').textContent='در حال ویرایش '+it.name};
+    del.onclick=()=>{if(del.textContent==='حذف'){del.textContent='مطمئنی؟';return}if(editItem===it.id)editItem=null;cfg={...cfg,items:items().filter(x=>x.id!==it.id)};saveCfg()};
+    btns.append(ed,' ',del);li.append(el('span',it.name+(it.amt?': '+fmt(it.amt):'')),btns);return li}));
+}
+function groupInput(x){x.value=latin(x.value).replace(/\D/g,'').replace(/\B(?=(\d{3})+(?!\d))/g,'/')}
+for(const id of ['iAmt','iMax'])$(id).oninput=()=>groupInput($(id));
+$('manage').onclick=()=>{$('panel').hidden=!$('panel').hidden};
+$('iSave').onclick=()=>{
+  const name=$('iName').value.trim(),amt=num($('iAmt').value);
+  if(!ready)return;
+  if(!name||num($('iMax').value)<=0){$('iMsg').textContent='نام و سقف خرج را وارد کن.';return}
+  const it={id:editItem||'i'+Date.now(),name,amt,max:num($('iMax').value),cat:$('iCat').value};
+  const old=items(),same=old.find(x=>x.id===editItem)||old.find(x=>x.name===name);
+  if(same)it.id=same.id;
+  cfg={...cfg,items:same?old.map(x=>x.id===same.id?it:x):[...old,it]};
+  editItem=null;$('iName').value=$('iAmt').value=$('iMax').value='';$('iMsg').textContent='ذخیره شد.';saveCfg();
+};
 function render(){
-  if(cfg.cur==='تومان')cfg={...cfg,cur:'ریال'};
-  if(cfg.cur==='ریال')entries=entries.map(e=>e.rial?e:{...e,amount:e.amount*10,rial:true});
+  if(cfg.cur!=='یورو'){
+    if(cfg.unit!=='t')cfg={...cfg,unit:'t',cur:'تومان',items:(cfg.items||[]).length?cfg.items.map(i=>({...i,amt:i.amt/10,max:i.max/10})):cfg.items||null,bal:cfg.bal?{...cfg.bal,start:cfg.bal.start/10}:null};
+    entries=entries.map(e=>e.rial?{...e,amount:e.amount/10,rial:false}:e);
+  }
   showWords();
   const on=d=>entries.filter(e=>e.date===d);
   const net=a=>sum(a,'in')-sum(a,'out');
@@ -159,8 +255,10 @@ function render(){
   $('hero').style.setProperty('--c',!today.length||!gain?'var(--mut)':gain>0?'var(--in)':'var(--out)');
   $('hero').style.setProperty('--top',(100-fill*90)+'%');
   $('mood').textContent=!today.length?'امروز هنوز چیزی ثبت نشده':(gain>0?'امروز سود داشتی':gain<0?'امروز ضرر داشتی':'امروز سر به سر شدی')+(avg?(inToday>=avg?'، درآمد بالاتر از میانگین':'، درآمد کمتر از میانگین'):'');
-  $('quick').hidden=cfg.cur!=='ریال';
+  $('quick').hidden=cfg.cur!=='تومان';
   renderCal();
+  renderBal();
+  renderItems();
   const m=entries.filter(e=>monthKey(e.date)===monthKey(ago(0)));
   const inc=sum(m,'in');
   $('month').textContent='درآمد '+money(inc)+'، هزینه '+money(sum(m,'out'))+'، سود '+money(net(m));
@@ -198,19 +296,21 @@ function alertMsg(t){$('msg').textContent=t}
 function persist(){try{localStorage.setItem('ledger',JSON.stringify({entries,cfg}))}catch{$('msg').textContent='ذخیره در این مرورگر ممکن نیست.'}}
 async function saveCfg(){if(!ready)return;render();try{if(local)persist();else await col.doc('settings').set(cfg)}catch{$('msg').textContent='تنظیمات ذخیره نشد.'}}
 $('cur').onchange=()=>{cfg={...cfg,cur:$('cur').value};saveCfg()};
-for(const [id,t] of [['tIn','in'],['tOut','out']])$(id).onclick=()=>{type=t;$('tIn').classList.toggle('on',t==='in');$('tOut').classList.toggle('on',t==='out');$('cat').hidden=t!=='out'};
+for(const [id,t] of [['tIn','in'],['tOut','out']])$(id).onclick=()=>{type=t;$('tIn').classList.toggle('on',t==='in');$('tOut').classList.toggle('on',t==='out');$('cat').hidden=t!=='out';pending=null};
 $('date').value=ago(0);
 $('save').onclick=async()=>{
   const amount=num($('amt').value);
   if(amount<=0){$('msg').textContent='یک مبلغ معتبر وارد کن.';return}
-  const e={type,amount,rial:true,date:$('date').value||ago(0),at:Date.now()};
-  if(type==='out')e.cat=$('cat').value;
+  const e={type,amount,date:$('date').value||ago(0),at:Date.now()};
+  if(type==='out'){e.cat=$('cat').value;
+    if(editing&&editing.name){e.name=editing.name;if(editing.item)e.item=editing.item}
+    else if(!editing&&pending){e.name=pending.name;e.item=pending.id}}
   const id=editing?editing.id:'e'+e.at;
   if(editing)e.at=editing.at;
   $('save').disabled=true;
   try{
     if(local){entries=entries.filter(x=>x.id!==id);entries.push({...e,id});persist();render()}else await col.doc(id).set(e);
-    $('amt').value='';showWords();$('msg').textContent='ثبت شد.';editing=null;$('save').textContent='ثبت';
+    $('amt').value='';showWords();$('msg').textContent='ثبت شد.';pending=null;editing=null;$('save').textContent='ثبت';
   }catch{$('msg').textContent='ثبت نشد؛ دوباره امتحان کن.'}
   $('save').disabled=false;
 };
@@ -230,16 +330,7 @@ $('restore').onclick=async()=>{
     $('bak').value='';$('bakMsg').textContent=fmt(list.length)+' ثبت بازیابی شد.';
   }catch{$('bakMsg').textContent='بازیابی نشد؛ متن پشتیبان را کامل بچسبان.'}
 };
-for(const b of document.querySelectorAll('.q'))b.onclick=async()=>{
-  const {name,amt,cat}=b.dataset,e={type:'out',amount:Number(amt),cat,name,rial:true,date:ago(0),at:Date.now()},id='q'+e.at;
-  b.disabled=true;
-  try{
-    if(local){entries.push({...e,id});persist();render()}else await col.doc(id).set(e);
-    $('msg').textContent=name+' به هزینه‌های امروز اضافه شد.';
-  }catch{$('msg').textContent='ثبت نشد؛ دوباره امتحان کن.'}
-  setTimeout(()=>b.disabled=false,800);
-};
-function start(){for(const b of document.querySelectorAll('.q'))b.disabled=false;ready=true;$('save').disabled=false;$('msg').textContent='';render()}
+function start(){ready=true;$('save').disabled=false;$('msg').textContent='';render()}
 function useLocal(){local=true;try{const s=JSON.parse(localStorage.getItem('ledger'));if(s){entries=s.entries;cfg=s.cfg}}catch{}start();$('msg').textContent='اطلاعات فقط در همین مرورگر ذخیره می‌شود.'}
 (async()=>{
   const db=window.claude&&await window.claude.use('db'),user=db&&await window.claude.use('user');
