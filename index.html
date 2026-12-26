@@ -53,10 +53,11 @@ textarea{width:100%;margin:8px 0;font:inherit;font-size:16px;background:var(--ca
 .tube{width:64px;height:110px;margin:auto;border:3px solid var(--line);border-radius:10px 10px 22px 22px;position:relative;overflow:hidden;background:var(--card)}
 .tube i{position:absolute;left:-75%;width:250%;height:160px;border-radius:42%;animation:spin 6s linear infinite}
 @media (prefers-reduced-motion:reduce){.tube i{animation:none;border-radius:0}}
-#mchart{display:flex;align-items:flex-end;gap:2px;height:100px;margin-top:10px}
-#mchart>div{flex:1;display:flex;align-items:flex-end;gap:1px;height:100%}
-#mchart i{flex:1;background:var(--in)}
-#mchart i+i{background:var(--out)}
+#mchart{display:flex;justify-content:center;gap:40px;margin-top:14px;text-align:center}
+#mchart>div{width:90px}
+#mchart .track{height:150px;display:flex;align-items:flex-end;background:var(--bg);border-radius:14px;overflow:hidden}
+#mchart i{display:block;width:100%;background:var(--in);border-radius:14px 14px 0 0;transition:height .6s}
+#mchart>div+div i{background:var(--out)}
 </style>
 </head>
 <body>
@@ -96,7 +97,7 @@ textarea{width:100%;margin:8px 0;font:inherit;font-size:16px;background:var(--ca
 <h2>این ماه</h2>
 <div class="box">
 <div id="month"></div>
-<div id="mchart" dir="ltr"></div><div class="mut">سبز: درآمد، قرمز: هزینه (از اول ماه تا امروز)</div>
+<div id="mchart"></div>
 </div>
 
 <h2>خرج‌هایی که نکردم</h2>
@@ -264,13 +265,11 @@ function renderSkip(){
     const li=el('li','');li.append(el('span',fa(e.date,{month:'long',day:'numeric'})+(e.name?'، '+e.name:'')+': '+money(e.amount)),delBtn(e,'حذف'));return li}));
 }
 function monthChart(){
-  const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-dayNum(d)+1);
-  const days=[];while(iso(d)<=ago(0)){const a=entries.filter(e=>e.date===iso(d));days.push([sum(a,'in'),sum(a,'out'),iso(d)]);d.setDate(d.getDate()+1)}
-  const max=Math.max(1,...days.flatMap(x=>[x[0],x[1]]));
-  $('mchart').replaceChildren(...days.map(([i,o,date])=>{
-    const col=el('div','');col.title=fa(date,{month:'long',day:'numeric'})+': '+money(i)+' / '+money(o);
-    for(const v of [i,o]){const bar=el('i','');bar.style.height=v/max*100+'%';col.append(bar)}
-    return col}));
+  const m=entries.filter(e=>monthKey(e.date)===monthKey(ago(0))),vals=[sum(m,'in'),sum(m,'out')],max=Math.max(1,...vals);
+  $('mchart').replaceChildren(...vals.map((v,i)=>{
+    const col=el('div',''),track=el('div','','track'),bar=el('i','');
+    bar.style.height=v/max*100+'%';track.append(bar);
+    col.append(el('b',fmt(v),i?'out':'in'),track,el('div',i?'هزینه':'درآمد'));return col}));
 }
 $('sDate').value=ago(0);
 $('sAmt').oninput=()=>groupInput($('sAmt'));
