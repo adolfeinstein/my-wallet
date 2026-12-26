@@ -96,8 +96,9 @@ textarea{width:100%;margin:8px 0;font:inherit;font-size:16px;background:var(--ca
 <select id="iCat" aria-label="دسته"></select>
 <button class="go" id="iSave">ذخیره‌ی دکمه</button><div class="mut" id="iMsg" role="status"></div></div></div>
 
-<h2>نقدی (این ماه)</h2>
-<div class="box"><div id="cashIn" class="in"></div><div id="cashOut" class="out"></div><b id="cashNet"></b></div>
+<h2>نقدی</h2>
+<div class="box"><div class="mut">موجودی نقدی</div><div class="big" id="cashNet"></div><div id="cashIn" class="in"></div><div id="cashOut" class="out"></div>
+<input id="cashStart" inputmode="numeric" placeholder="موجودی نقدی جدید (تومان)"><button class="go" id="cashSave">تغییر موجودی</button></div>
 
 <h2>این ماه</h2>
 <div class="box">
@@ -292,11 +293,17 @@ $('sSave').onclick=async()=>{
   $('sSave').disabled=false;
 };
 function renderCash(){
-  const a=entries.filter(e=>e.cash&&monthKey(e.date)===monthKey(ago(0))),i=sum(a,'in'),o=sum(a,'out');
-  $('cashIn').textContent='درآمد نقدی: '+money(i);
-  $('cashOut').textContent='هزینه‌ی نقدی: '+money(o);
-  $('cashNet').textContent=(i<o?'کسری نقدی: ':'مانده‌ی نقدی: ')+money(Math.abs(i-o));
+  const c=cfg.cashBal,a=entries.filter(e=>e.cash&&(!c||(e.at>c.at&&e.date>=c.date))),i=sum(a,'in'),o=sum(a,'out'),now=(c?c.start:0)+i-o;
+  $('cashIn').textContent='دریافت نقدی: '+money(i);
+  $('cashOut').textContent='پرداخت نقدی: '+money(o);
+  $('cashNet').textContent=money(now);$('cashNet').className='big '+(now<0?'out':'in');
 }
+$('cashStart').oninput=()=>groupInput($('cashStart'));
+$('cashSave').onclick=()=>{
+  if(!ready||!$('cashStart').value)return;
+  cfg={...cfg,cashBal:{start:num($('cashStart').value),at:Date.now(),date:ago(0)}};
+  $('cashStart').value='';saveCfg();
+};
 function render(){
   if(cfg.cur!=='یورو'){
     if(cfg.unit!=='t')cfg={...cfg,unit:'t',cur:'تومان',items:(cfg.items||[]).length?cfg.items.map(i=>({...i,amt:i.amt/10,max:i.max/10})):cfg.items||null,bal:cfg.bal?{...cfg.bal,start:cfg.bal.start/10}:null};
@@ -381,7 +388,7 @@ $('save').onclick=async()=>{
 };
 $('backup').onclick=async()=>{
   if(!ready)return;
-  $('bak').value=JSON.stringify({entries,cfg:{items:cfg.items||null,bal:cfg.bal||null}});
+  $('bak').value=JSON.stringify({entries,cfg:{items:cfg.items||null,bal:cfg.bal||null,cashBal:cfg.cashBal||null}});
   try{localStorage.setItem('bakAt',Date.now())}catch{}
   $('remind').hidden=true;
   try{await navigator.clipboard.writeText($('bak').value);$('bakMsg').textContent='کپی شد. در Notes بچسبان و نگهش دار.'}
@@ -392,10 +399,11 @@ $('restore').onclick=async()=>{
   try{
     const data=JSON.parse($('bak').value),saved=data.cfg||{};
     const list=(Array.isArray(data)?data:data.entries).filter(e=>/^[a-z]\d+$/.test(e.id)&&(e.type==='in'||e.type==='out'||e.type==='skip')&&e.amount>0&&/^\d{4}-\d\d-\d\d$/.test(e.date));
-    if(!list.length&&!saved.items&&!saved.bal)throw 0;
+    if(!list.length&&!saved.items&&!saved.bal&&!saved.cashBal)throw 0;
     const patch={};
     if(Array.isArray(saved.items))patch.items=saved.items.filter(i=>i&&typeof i.name==='string'&&i.amt>=0&&i.max>=0);
     if(saved.bal&&Number.isFinite(saved.bal.start))patch.bal=saved.bal;
+    if(saved.cashBal&&Number.isFinite(saved.cashBal.start))patch.cashBal=saved.cashBal;
     cfg={...cfg,...patch};await saveCfg();
     if(local){const ids=new Set(list.map(e=>e.id));entries=[...entries.filter(e=>!ids.has(e.id)),...list];persist();render()}
     else for(const {id,...e} of list)await col.doc(id).set(e);
