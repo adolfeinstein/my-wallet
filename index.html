@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>دفتر درآمد</title>
+<title>WALLET</title>
 <link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-title" content="WALLET">
 <meta name="claude:search" content="دفتر حساب شخصی فارسی برای ثبت درآمد و هزینه‌ی روزانه. هدف ماهانه، نمودار چهارده روز و خلاصه‌ی عملکرد را نشان می‌دهد. Personal daily income and expense tracker.">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -62,7 +63,7 @@ textarea{width:100%;margin:8px 0;font:inherit;font-size:16px;background:var(--ca
 </head>
 <body>
 <main>
-<div class="row"><h1>دفتر درآمد</h1><select id="cur" style="width:auto" aria-label="واحد پول"><option>تومان</option><option>یورو</option></select></div>
+<div class="row"><h1 dir="ltr">WALLET</h1><select id="cur" style="width:auto" aria-label="واحد پول"><option>تومان</option><option>یورو</option></select></div>
 <div class="mut">سود امروز</div>
 <div class="big" id="today">…</div>
 <div class="mut" id="compare"></div>
@@ -131,6 +132,7 @@ textarea{width:100%;margin:8px 0;font:inherit;font-size:16px;background:var(--ca
 <div class="box"><button id="backup">کپی پشتیبان</button>
 <textarea id="bak" rows="3" dir="ltr" placeholder="برای بازیابی، متن پشتیبان را اینجا بچسبان"></textarea>
 <button id="restore">بازیابی</button><div class="mut" id="bakMsg" role="status"></div></div>
+<footer dir="ltr" style="text-align:center;font-size:.7rem;color:var(--mut);opacity:.7;margin-top:28px">Made by Professor Sirvan</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
