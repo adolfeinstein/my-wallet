@@ -304,6 +304,17 @@ $('cashSave').onclick=()=>{
   cfg={...cfg,cashBal:{start:num($('cashStart').value),at:Date.now(),date:ago(0)}};
   $('cashStart').value='';saveCfg();
 };
+async function adjust(old,neu){
+  const patch={};
+  for(const key of ['bal','cashBal']){
+    const b=cfg[key];if(!b)continue;
+    const eff=e=>e&&!!e.cash===(key==='cashBal')?(e.type==='in'?e.amount:e.type==='out'?-e.amount:0):0;
+    const counted=e=>e&&e.at>b.at&&e.date>=b.date?eff(e):0;
+    const fix=(eff(neu)-eff(old))-(counted(neu)-counted(old));
+    if(fix)patch[key]={...b,start:b.start+fix};
+  }
+  if(Object.keys(patch).length){cfg={...cfg,...patch};await saveCfg()}
+}
 function render(){
   if(cfg.cur!=='یورو'){
     if(cfg.unit!=='t')cfg={...cfg,unit:'t',cur:'تومان',items:(cfg.items||[]).length?cfg.items.map(i=>({...i,amt:i.amt/10,max:i.max/10})):cfg.items||null,bal:cfg.bal?{...cfg.bal,start:cfg.bal.start/10}:null};
@@ -362,7 +373,8 @@ function delBtn(e,label){
   const b=el('button',label);
   b.onclick=async()=>{if(b.textContent===label){b.textContent='مطمئنی؟';return}
     if(editing&&editing.id===e.id){editing=null;$('save').textContent='ثبت';$('amt').value='';showWords()}
-    try{if(local){entries=entries.filter(x=>x.id!==e.id);persist();render()}else await col.doc(e.id).delete()}catch{alertMsg('انجام نشد؛ دوباره امتحان کن.')}};
+    try{if(local){entries=entries.filter(x=>x.id!==e.id);persist();render()}else await col.doc(e.id).delete();
+    await adjust(e,null)}catch{alertMsg('انجام نشد؛ دوباره امتحان کن.')}};
   return b}
 function alertMsg(t){$('msg').textContent=t}
 function persist(){try{localStorage.setItem('ledger',JSON.stringify({entries,cfg}))}catch{$('msg').textContent='ذخیره در این مرورگر ممکن نیست.'}}
@@ -382,6 +394,7 @@ $('save').onclick=async()=>{
   $('save').disabled=true;
   try{
     if(local){entries=entries.filter(x=>x.id!==id);entries.push({...e,id});persist();render()}else await col.doc(id).set(e);
+    if(editing)await adjust(editing,e);
     $('amt').value='';showWords();$('msg').textContent='ثبت شد.';pending=null;editing=null;$('pay').value='card';$('save').textContent='ثبت';
   }catch{$('msg').textContent='ثبت نشد؛ دوباره امتحان کن.'}
   $('save').disabled=false;
