@@ -62,6 +62,8 @@ textarea{width:100%;margin:8px 0;font:inherit;font-size:16px;background:var(--ca
 .qc{border:1px solid var(--line);border-radius:12px;padding:6px;text-align:center}
 .qc .row{gap:4px;margin-top:4px}
 .qc button{padding:4px 0;font-size:.8rem}
+li.day{display:block}
+summary{cursor:pointer;padding:6px 0}
 </style>
 </head>
 <body>
@@ -120,7 +122,7 @@ textarea{width:100%;margin:8px 0;font:inherit;font-size:16px;background:var(--ca
 
 <h2>تقویم سود و زیان</h2>
 <div class="box"><div class="row"><button id="prev" style="width:auto">قبلی</button><b id="calTitle"></b><button id="next" style="width:auto">بعدی</button></div>
-<div id="cal"></div><div class="mut" id="dayInfo">روی هر روز بزن تا ثبت‌هایش را ببینی و ویرایش کنی.</div><ul id="dayList"></ul></div>
+<div id="cal"></div><div class="mut" id="dayInfo">روی هر روز بزن تا ثبت‌هایش را ببینی و ویرایش کنی.</div></div>
 
 <h2>درآمد ۱۴ روز اخیر</h2>
 <div class="box"><div id="chart" dir="ltr"></div><div class="mut" id="stats"></div></div>
@@ -131,7 +133,7 @@ textarea{width:100%;margin:8px 0;font:inherit;font-size:16px;background:var(--ca
 <h2>گزارش ماهانه</h2>
 <ul id="report"></ul>
 
-<h2>آخرین ثبت‌ها</h2>
+<h2 id="listTitle">ثبت‌های امروز</h2>
 <ul id="list"></ul>
 <h2>پشتیبان</h2>
 <div class="box"><button id="backup">کپی پشتیبان</button>
@@ -175,7 +177,7 @@ function renderCal(){
   while(monthKey(iso(d))===key){
     const date=iso(d),a=entries.filter(e=>e.date===date&&e.type!=='skip'),v=sum(a,'in')-sum(a,'out');
     const b=el('button',fmt(dayNum(d)),(v>0?'pos':v<0?'neg':'')+(date===ago(0)?' now':''));
-    b.onclick=()=>{selDay=date;showDay()};
+    b.onclick=()=>{selDay=date;showDay();$('listTitle').scrollIntoView({behavior:'smooth'})};
     cells.push(b);d.setDate(d.getDate()+1);
   }
   $('cal').replaceChildren(...cells);
@@ -372,10 +374,10 @@ function render(){
   for(const e of [...entries].sort((a,b)=>b.date.localeCompare(a.date)))if(e.type==='in'||e.type==='out')(months[monthKey(e.date)]??=[]).push(e);
   $('report').replaceChildren(...Object.values(months).slice(0,6).map(a=>{
     const li=el('li','');li.append(el('span',fa(a[0].date,{month:'long',year:'numeric'})),el('span','سود '+money(net(a)),net(a)<0?'out':'in'));return li}));
-  const rows=entries.filter(e=>e.type==='in'||e.type==='out').sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at).slice(0,30).map(entryRow);
-  $('list').replaceChildren(...(rows.length?rows:[el('li','اولین درآمدت را بالا ثبت کن.','mut')]));
+  
+  
 }
-let editing=null,selDay=null;
+let editing=null,selDay=ago(0);
 function entryRow(e){
     const li=el('li',''),info=el('div','');
     info.append(el('div',(e.type==='in'?'+ ':'− ')+money(e.amount),e.type),el('div',fa(e.date,{month:'long',day:'numeric'})+(e.cash?'، نقدی':'')+(e.name?'، '+e.name:'')+(e.cat?'، '+e.cat:''),'mut'));
@@ -388,7 +390,8 @@ function showDay(){
   $('dayInfo').textContent=fa(selDay,{month:'long',day:'numeric'})+': '+(v>0?'سود '+money(v):v<0?'ضرر '+money(-v):a.length?'سر به سر':'ثبتی ندارد');
   const add=el('button','افزودن برای این روز');
   add.onclick=()=>{$('date').value=selDay;$('msg').textContent='تاریخ انتخاب شد؛ مبلغ را وارد کن.';$('amt').scrollIntoView({block:'center'})};
-  $('dayList').replaceChildren(...a.map(entryRow),add);
+  $('listTitle').textContent='ثبت‌های '+fa(selDay,{weekday:'long',day:'numeric',month:'long'});
+  $('list').replaceChildren(...(a.length?a.map(entryRow):[el('li','برای این روز ثبتی نداری.','mut')]),add);
 }
 function delBtn(e,label){
   const b=el('button',label);
