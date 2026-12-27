@@ -134,7 +134,8 @@ summary{cursor:pointer;padding:6px 0}
 <ul id="report"></ul>
 
 <h2 id="listTitle">ثبت‌های امروز</h2>
-<ul id="list"></ul>
+<div class="row"><button id="toggleList">نمایش ثبت‌ها</button><button id="addDay">افزودن برای این روز</button></div>
+<ul id="list" hidden></ul>
 <h2>پشتیبان</h2>
 <div class="box"><button id="backup">کپی پشتیبان</button>
 <textarea id="bak" rows="3" dir="ltr" placeholder="برای بازیابی، متن پشتیبان را اینجا بچسبان"></textarea>
@@ -377,7 +378,9 @@ function render(){
   
   
 }
-let editing=null,selDay=ago(0);
+let editing=null,selDay=ago(0),dayCount=0;
+function listLabel(n){dayCount=n;$('toggleList').textContent=($('list').hidden?'نمایش ثبت‌ها':'پنهان کردن ثبت‌ها')+' ('+fmt(n)+')'}
+$('toggleList').onclick=()=>{$('list').hidden=!$('list').hidden;listLabel(dayCount)};
 function entryRow(e){
     const li=el('li',''),info=el('div','');
     info.append(el('div',(e.type==='in'?'+ ':'− ')+money(e.amount),e.type),el('div',fa(e.date,{month:'long',day:'numeric'})+(e.cash?'، نقدی':'')+(e.name?'، '+e.name:'')+(e.cat?'، '+e.cat:''),'mut'));
@@ -388,10 +391,10 @@ function showDay(){
   if(!selDay)return;
   const a=entries.filter(e=>e.date===selDay&&(e.type==='in'||e.type==='out')),v=sum(a,'in')-sum(a,'out');
   $('dayInfo').textContent=fa(selDay,{month:'long',day:'numeric'})+': '+(v>0?'سود '+money(v):v<0?'ضرر '+money(-v):a.length?'سر به سر':'ثبتی ندارد');
-  const add=el('button','افزودن برای این روز');
-  add.onclick=()=>{$('date').value=selDay;$('msg').textContent='تاریخ انتخاب شد؛ مبلغ را وارد کن.';$('amt').scrollIntoView({block:'center'})};
+  $('addDay').onclick=()=>{$('date').value=selDay;$('msg').textContent='تاریخ انتخاب شد؛ مبلغ را وارد کن.';$('amt').scrollIntoView({block:'center'})};
   $('listTitle').textContent='ثبت‌های '+fa(selDay,{weekday:'long',day:'numeric',month:'long'});
-  $('list').replaceChildren(...(a.length?a.map(entryRow):[el('li','برای این روز ثبتی نداری.','mut')]),add);
+  $('list').replaceChildren(...(a.length?a.map(entryRow):[el('li','برای این روز ثبتی نداری.','mut')]));
+  listLabel(a.length);
 }
 function delBtn(e,label){
   const b=el('button',label);
