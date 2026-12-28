@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>WALLET</title>
 <link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#101214">
 <meta name="apple-mobile-web-app-title" content="WALLET">
 <meta name="claude:search" content="دفتر حساب شخصی فارسی برای ثبت درآمد و هزینه‌ی روزانه. هدف ماهانه، نمودار چهارده روز و خلاصه‌ی عملکرد را نشان می‌دهد. Personal daily income and expense tracker.">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
@@ -416,7 +418,7 @@ function entryRow(e){
     btns.append(ed,' ',delBtn(e,'حذف'));li.append(info,btns);return li}
 function showDay(){
   if(!selDay)return;
-  const a=entries.filter(e=>e.date===selDay&&(e.type==='in'||e.type==='out')),v=sum(a,'in')-sum(a,'out');
+  const a=entries.filter(e=>e.date===selDay&&(e.type==='in'||e.type==='out')).sort((x,y)=>y.at-x.at),v=sum(a,'in')-sum(a,'out');
   $('dayInfo').textContent=fa(selDay,{month:'long',day:'numeric'})+': '+(v>0?'سود '+money(v):v<0?'ضرر '+money(-v):a.length?'سر به سر':'ثبتی ندارد');
   $('addDay').onclick=()=>{$('date').value=selDay;$('msg').textContent='تاریخ انتخاب شد؛ مبلغ را وارد کن.';$('amt').scrollIntoView({block:'center'})};
   $('listTitle').textContent='ثبت‌های '+fa(selDay,{weekday:'long',day:'numeric',month:'long'});
@@ -519,5 +521,6 @@ function useLocal(){local=true;try{const s=JSON.parse(localStorage.getItem('ledg
   },()=>{$('msg').textContent='اطلاعات خوانده نشد؛ صفحه را دوباره باز کن.'});
 })().catch(useLocal);
 </script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>
