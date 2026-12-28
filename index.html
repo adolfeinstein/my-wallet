@@ -56,14 +56,38 @@ textarea{width:100%;margin:8px 0;font:inherit;font-size:16px;background:var(--ca
 @media (prefers-reduced-motion:reduce){.tube i{animation:none;border-radius:0}}
 #mchart{display:flex;justify-content:center;gap:40px;margin-top:14px;text-align:center}
 #mchart>div{width:90px}
-#mchart .track{height:150px;display:flex;align-items:flex-end;background:var(--bg);border-radius:14px;overflow:hidden}
-#mchart i{display:block;width:100%;background:var(--in);border-radius:14px 14px 0 0;transition:height .6s}
-#mchart>div+div i{background:var(--out)}
 .qc{border:1px solid var(--line);border-radius:12px;padding:6px;text-align:center}
 .qc .row{gap:4px;margin-top:4px}
 .qc button{padding:4px 0;font-size:.8rem}
 li.day{display:block}
 summary{cursor:pointer;padding:6px 0}
+.hero{position:relative;background:#1c2622;color:#f4f5f2;border-radius:16px;padding:18px;margin-top:12px}
+.total{font-size:2.4rem;font-weight:800;color:#cfe0d1}
+.note{font-size:.8rem;opacity:.75}
+#eye{position:absolute;top:14px;left:14px;width:44px;height:44px;padding:10px;background:none;color:#cfe0d1;border-color:#ffffff33;border-radius:50%}
+#eye svg{width:22px;height:22px;display:block}
+:root,:root:not([data-theme=light]),:root[data-theme=dark]{color-scheme:dark;--bg:#101214;--card:#191e22;--ink:#e5e8e6;--mut:#899397;--line:#343d42;--pri:#aab3b5;--ac:#d5dadd;--gold:#d6b46a;--in:#86b99a;--out:#d78181}
+main>.row h1{color:var(--ink);font-size:1.15rem;font-weight:800;letter-spacing:.18em;border-bottom:3px solid var(--ac)}
+h2{display:flex;align-items:center;gap:8px;font-weight:800;margin-top:30px}
+h2::before{content:'';width:4px;height:18px;border-radius:4px;background:var(--ac)}
+.box{border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 8px 24px -18px #1a103d59}
+.big{letter-spacing:-.01em}
+input,select,button,textarea{border-radius:12px;transition:border-color .2s,transform .15s}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--ac);outline-offset:1px}
+button:hover{border-color:var(--ac)}
+button:active{transform:scale(.97)}
+button.go{background:var(--pri);color:var(--bg);border:1px solid var(--pri)}
+button.on{border:2px solid var(--ac);color:var(--ac)}
+#cal button.now{border:2px solid var(--ac)}
+.bar i{background:var(--ac)}
+.hero{background:#252b30;border:1px solid var(--line);border-bottom:4px solid var(--ac);border-radius:22px;padding:22px}
+.total{color:var(--ink)}
+#eye{color:var(--ink);border-color:var(--ac)}
+.qc{background:#252b30}
+button.go:hover{background:#c4ccce;border-color:#c4ccce}
+button.on{color:var(--ink);background:#252b30}
+#cats .bar i{background:#e8c547}
+.tabs{display:flex;gap:8px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:10px 0;margin-top:14px;z-index:5}
 </style>
 </head>
 <body>
@@ -73,6 +97,7 @@ summary{cursor:pointer;padding:6px 0}
 <div class="big" id="today">…</div>
 <div class="mut" id="compare"></div>
 <div id="hero"><div id="jar" aria-hidden="true"><div id="water"></div></div><div id="mood"></div></div>
+<div class="hero"><div>موجودی قابل استفاده</div><div class="totalRow"><div class="total" id="kTotal">••••••</div><button type="button" id="eye" aria-label="نمایش موجودی" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path id="slash" d="M4 4l16 16"/></svg></button></div><div class="note" id="kNote"></div></div>
 <button id="remind" hidden>مدتی است پشتیبان نگرفته‌ای. برای گرفتنش بزن.</button>
 
 <div class="box">
@@ -289,9 +314,10 @@ function renderSkip(){
 function monthChart(){
   const m=entries.filter(e=>monthKey(e.date)===monthKey(ago(0))),vals=[sum(m,'in'),sum(m,'out')],max=Math.max(1,...vals);
   $('mchart').replaceChildren(...vals.map((v,i)=>{
-    const col=el('div',''),track=el('div','','track'),bar=el('i','');
-    bar.style.height=v/max*100+'%';track.append(bar);
-    col.append(el('b',fmt(v),i?'out':'in'),track,el('div',i?'هزینه':'درآمد'));return col}));
+    const col=el('div',''),tube=el('div','','tube'),water=el('i','');
+    water.style.background=i?'var(--out)':'var(--in)';
+    water.style.top=(100-v/max*92)+'%';water.hidden=!v;tube.append(water);
+    col.append(el('b',fmt(v),i?'out':'in'),tube,el('div',i?'هزینه':'درآمد'));return col}));
 }
 $('sDate').value=ago(0);
 $('sAmt').oninput=()=>groupInput($('sAmt'));
@@ -356,6 +382,7 @@ function render(){
   renderCash();
   renderSkip();
   monthChart();
+  showTotal();showNote();
   remind();
   const m=entries.filter(e=>monthKey(e.date)===monthKey(ago(0)));
   const inc=sum(m,'in');
@@ -401,7 +428,7 @@ function delBtn(e,label){
   b.onclick=async()=>{if(b.textContent===label){b.textContent='مطمئنی؟';return}
     if(editing&&editing.id===e.id){editing=null;$('save').textContent='ثبت';$('amt').value='';showWords()}
     try{if(local){entries=entries.filter(x=>x.id!==e.id);persist();render()}else await col.doc(e.id).delete();
-    await adjust(e,null)}catch{alertMsg('انجام نشد؛ دوباره امتحان کن.')}};
+    await adjust(e,null)}catch(err){b.textContent='حذف نشد: '+(err&&(err.code||err.message)||'خطا');alertMsg('انجام نشد؛ دوباره امتحان کن.')}};
   return b}
 function alertMsg(t){$('msg').textContent=t}
 function persist(){try{localStorage.setItem('ledger',JSON.stringify({entries,cfg}))}catch{$('msg').textContent='ذخیره در این مرورگر ممکن نیست.'}}
@@ -451,6 +478,33 @@ $('restore').onclick=async()=>{
     $('bak').value='';$('bakMsg').textContent=fmt(list.length)+' ثبت بازیابی شد.';
   }catch{$('bakMsg').textContent='بازیابی نشد؛ متن پشتیبان را کامل بچسبان.'}
 };
+function available(){
+  const part=(b,cash)=>{const a=entries.filter(e=>!!e.cash===cash&&(!b||e.at>b.at));return (b?b.start:0)+sum(a,'in')-sum(a,'out')};
+  return part(cfg.bal,false)+part(cfg.cashBal,true);
+}
+let totalOn=false;
+function showTotal(){
+  $('kTotal').textContent=totalOn&&ready?money(available()):'••••••';
+  $('slash').style.display=totalOn?'none':'';
+  $('eye').setAttribute('aria-pressed',totalOn);
+  $('eye').setAttribute('aria-label',totalOn?'پنهان کردن موجودی':'نمایش موجودی');
+}
+$('eye').onclick=()=>{totalOn=!totalOn;showTotal()};
+function showNote(){$('kNote').textContent=cfg.bal?'حساب و نقدی':'بر اساس ثبت‌ها. برای عدد دقیق، موجودی حساب را پایین‌تر فعال کن.'}
+const panes=[el('div',''),el('div','')],tabBar=el('div','','tabs');
+function showTab(n){panes.forEach((p,i)=>{p.hidden=i!==n;tabBar.children[i].className=i===n?'on':''})}
+{
+  ['ثبت و موجودی','نمودار و گزارش'].forEach((t,i)=>{const b=el('button',t);b.type='button';b.onclick=()=>showTab(i);tabBar.append(b)});
+  const main=document.querySelector('main'),foot=main.querySelector('footer'),groups=[[]];
+  for(let n=$('save').closest('.box');n!==foot;n=n.nextElementSibling){if(n.tagName==='H2')groups.push([]);groups.at(-1).push(n)}
+  main.insertBefore(tabBar,foot);main.insertBefore(panes[0],foot);main.insertBefore(panes[1],foot);
+  const btnBox=el('div','','box');btnBox.append($('manage'),$('panel'));
+  groups.forEach((g,i)=>panes[!i||g.some(n=>n.querySelector('#cashSave,#sSave,#backup'))?0:1].append(...g));
+  panes[0].insertBefore(btnBox,$('backup').closest('.box').previousElementSibling);
+  btnBox.before(el('h2','ثابت‌ها و سقف خرج'));
+  document.addEventListener('click',e=>{const t=e.target;if(t.id==='addDay'||t.id==='remind'||(t.textContent==='ویرایش'&&t.closest('#list')))showTab(0)},true);
+  showTab(0);
+}
 function start(){ready=true;$('save').disabled=false;$('msg').textContent='';render()}
 function useLocal(){local=true;try{const s=JSON.parse(localStorage.getItem('ledger'));if(s){entries=s.entries;cfg=s.cfg}}catch{}start();$('msg').textContent='اطلاعات فقط در همین مرورگر ذخیره می‌شود.'}
 (async()=>{
