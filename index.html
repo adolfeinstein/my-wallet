@@ -169,9 +169,9 @@ main{padding-bottom:136px}
 <div class="mut" id="msg" role="status">در حال بارگذاری…</div>
 </div>
 
-<div class="box"><button id="balOn">فعال کردن موجودی حساب (اختیاری)</button>
-<div id="balSetup" hidden><label for="balStart">موجودی الان حساب</label><input id="balStart" inputmode="numeric" placeholder="موجودی الان حساب"><div class="mut" id="balWords"></div><button class="go" id="balSave">شروع</button></div>
-<div id="balView" hidden><div class="mut">موجودی حساب</div><div class="big" id="balNow"></div><div id="balData" class="mut"></div><label for="balNew">موجودی حساب جدید</label><input id="balNew" inputmode="numeric" placeholder="موجودی حساب جدید"><button class="go" id="balChange">تغییر موجودی</button><button id="balOff">خاموش کردن موجودی</button></div></div>
+<h2>حساب</h2>
+<div class="box"><div class="mut">موجودی حساب</div><div class="big" id="balNow"></div><div id="balIn" class="in"></div><div id="balOut" class="out"></div>
+<label for="balNew">موجودی حساب جدید</label><input id="balNew" inputmode="numeric" placeholder="موجودی حساب جدید"><button class="go" id="balChange">تغییر موجودی</button><button type="button" id="balOff">خاموش کردن موجودی</button><button type="button" id="balOn" hidden>فعال کردن موجودی حساب</button></div>
 
 <h2>سقف خرج این ماه</h2>
 <div class="box"><div id="cyl"></div>
@@ -277,40 +277,20 @@ function group(){
 function showWords(){group();const n=num($('amt').value),w=words(n);$('words').textContent=w?w+' '+cfg.cur:''}
 $('amt').oninput=showWords;
 function renderBal(){
-  const b=cfg.bal;
-  $('balView').hidden=!b;$('balOn').hidden=!!b;
-  if(!b)return;
-  $('balSetup').hidden=true;
-  const a=entries.filter(e=>e.at>b.at&&!e.cash),i=sum(a,'in'),o=sum(a,'out'),now=b.start+i-o;
+  for(const x of $('balOn').parentNode.children)x.hidden=x.id==='balOn'?!cfg.balOff:!!cfg.balOff;
+  const c=cfg.bal,a=entries.filter(e=>!e.cash&&(!c||e.at>c.at)),i=sum(a,'in'),o=sum(a,'out'),now=(c?c.start:0)+i-o;
+  $('balIn').textContent='واریز به حساب: '+money(i);
+  $('balOut').textContent='برداشت از حساب: '+money(o);
   $('balNow').textContent=money(now);$('balNow').className='big '+(now<0?'out':'in');
-  const days=Math.round((new Date(ago(0))-new Date(b.date))/864e5)+1,daily=Math.round(o/days);
-  const lines=['واریز از شروع: '+money(i),'برداشت از شروع: '+money(o),'تغییر موجودی: '+(i<o?'کاهش ':'افزایش ')+money(Math.abs(i-o)),'میانگین خرج روزانه: '+money(daily)];
-  if(daily>0&&now>0)lines.push('با همین خرج و بدون واریز جدید، حدود '+fmt(Math.floor(now/daily))+' روز دیگر کافی است.');
-  $('balData').replaceChildren(...lines.map(t=>el('div',t)));
 }
-$('balOn').onclick=()=>{$('balSetup').hidden=!$('balSetup').hidden};
-$('balStart').oninput=()=>{
-  const s=latin($('balStart').value).replace(/\D/g,''),w=words(Number(s));
-  $('balStart').value=s.replace(/\B(?=(\d{3})+(?!\d))/g,'/');
-  $('balWords').textContent=w?w+' '+cfg.cur:'';
-};
-$('balSave').onclick=()=>{
-  if(!ready||!$('balStart').value)return;
-  cfg={...cfg,bal:{start:num($('balStart').value)/unit(),at:Date.now(),date:ago(0)}};
-  $('balStart').value=$('balWords').textContent='';saveCfg();
-};
 $('balNew').oninput=()=>groupInput($('balNew'));
 $('balChange').onclick=()=>{
   if(!ready||!$('balNew').value)return;
   cfg={...cfg,bal:{start:num($('balNew').value)/unit(),at:Date.now(),date:ago(0)}};
   $('balNew').value='';saveCfg();
 };
-$('balOff').onclick=()=>{
-  const b=$('balOff');
-  if(b.textContent!=='مطمئنی؟'){b.textContent='مطمئنی؟';return}
-  b.textContent='خاموش کردن موجودی';
-  cfg={...cfg,bal:null};saveCfg();
-};
+$('balOff').onclick=()=>{if(!ready)return;cfg={...cfg,balOff:true};saveCfg()};
+$('balOn').onclick=()=>{if(!ready)return;cfg={...cfg,balOff:false};saveCfg()};
 const defaults=[{id:'net',name:'اینترنت',amt:80000,cat:'قبض',max:0},{id:'cfg',name:'کانفیگ',amt:100000,cat:'قبض',max:0},{id:'coffee',name:'قهوه',amt:140000,cat:'خوراک',max:0}];
 const items=()=>[...new Map((cfg.items||defaults).map(i=>[i.name,i])).values()];
 let editItem=null,pending=null;
@@ -504,7 +484,7 @@ function delBtn(e,label){
 function alertMsg(t){$('msg').textContent=t}
 function persist(){try{localStorage.setItem('ledger',JSON.stringify({entries,cfg}))}catch{$('msg').textContent='ذخیره در این مرورگر ممکن نیست.'}}
 async function saveCfg(){if(!ready)return;render();try{if(local)persist();else await col.doc('settings').set(cfg)}catch{$('msg').textContent='تنظیمات ذخیره نشد.'}}
-$('cur').onchange=()=>{for(const id of ['amt','balStart','balNew','cashStart','sAmt','iAmt','iMax'])$(id).value='';$('balWords').textContent='';editing=null;editItem=null;$('save').textContent='ثبت';cfg={...cfg,cur:$('cur').value};saveCfg()};
+$('cur').onchange=()=>{for(const id of ['amt','balNew','cashStart','sAmt','iAmt','iMax'])$(id).value='';editing=null;editItem=null;$('save').textContent='ثبت';cfg={...cfg,cur:$('cur').value};saveCfg()};
 for(const [id,t] of [['tIn','in'],['tOut','out']])$(id).onclick=()=>{type=t;$('tIn').classList.toggle('on',t==='in');$('tOut').classList.toggle('on',t==='out');$('cat').hidden=t!=='out';$('item').hidden=t!=='out';pending=null};
 $('date').value=ago(0);
 $('save').onclick=async()=>{
@@ -561,7 +541,7 @@ function showTotal(){
   $('eye').setAttribute('aria-label',totalOn?'پنهان کردن موجودی':'نمایش موجودی');
 }
 $('eye').onclick=()=>{totalOn=!totalOn;showTotal()};
-function showNote(){$('kNote').textContent=cfg.bal?'حساب و نقدی':'بر اساس ثبت‌ها. برای عدد دقیق، موجودی حساب را پایین‌تر فعال کن.'}
+function showNote(){$('kNote').textContent=cfg.bal?'حساب و نقدی':'بر اساس ثبت‌ها. برای عدد دقیق، موجودی حساب را پایین‌تر وارد کن.'}
 const panes=[el('div',''),el('div','')],tabBar=el('div','','tabs');
 function showTab(n){tabBar.dataset.n=n;panes.forEach((p,i)=>{p.hidden=i!==n;tabBar.children[i].className=i===n?'on':''})}
 {
@@ -570,7 +550,7 @@ function showTab(n){tabBar.dataset.n=n;panes.forEach((p,i)=>{p.hidden=i!==n;tabB
   for(let n=$('save').closest('.box');n!==foot;n=n.nextElementSibling){if(n.tagName==='H2')groups.push([]);groups.at(-1).push(n)}
   main.insertBefore(tabBar,foot);main.insertBefore(panes[0],foot);main.insertBefore(panes[1],foot);
   const btnBox=el('div','','box');btnBox.append($('manage'),$('panel'));
-  groups.forEach((g,i)=>panes[!i||g.some(n=>n.querySelector('#cashSave,#sSave,#backup'))?0:1].append(...g));
+  groups.forEach((g,i)=>panes[!i||g.some(n=>n.querySelector('#balChange,#cashSave,#sSave,#backup'))?0:1].append(...g));
   panes[0].insertBefore(btnBox,$('backup').closest('.box').previousElementSibling);
   btnBox.before(el('h2','ثابت‌ها و سقف خرج'));
   document.addEventListener('click',e=>{const t=e.target;if(t.id==='addDay'||t.id==='remind'||(t.textContent==='ویرایش'&&t.closest('#list')))showTab(0)},true);
