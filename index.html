@@ -86,7 +86,7 @@ button.on{border:2px solid var(--ac);color:var(--ac)}
 button.on{color:var(--ink);background:#252b30}
 #cats .bar i{background:#e8c547}
 .tabs{display:flex;gap:8px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:10px 0;margin-top:14px;z-index:5}
-
+ 
 @media (hover:hover) and (pointer:fine){button:hover{border-color:var(--ac)}button.go:hover{background:#c4ccce;border-color:#c4ccce}}
 html{-webkit-tap-highlight-color:transparent}
 body{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -154,8 +154,9 @@ main{padding-bottom:136px}
 <div class="mut" id="compare"></div>
 <div id="hero"><div id="jar" aria-hidden="true"><div id="water"></div></div><div id="mood"></div></div>
 <div class="hero"><div>موجودی قابل استفاده</div><div class="totalRow"><div class="total" id="kTotal">••••••</div><button type="button" id="eye" aria-label="نمایش موجودی" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path id="slash" d="M4 4l16 16"/></svg></button></div><div class="note" id="kNote"></div></div>
+<a id="apk" href="WALLET.apk" download hidden style="display:block;text-align:center;margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;font-weight:600">دانلود نسخه‌ی اندروید</a>
 <button id="remind" hidden>مدتی است پشتیبان نگرفته‌ای. برای گرفتنش بزن.</button>
-
+ 
 <div class="box">
 <div class="row"><button id="tIn" class="on">درآمد</button><button id="tOut">هزینه</button></div>
 <label for="amt">مبلغ</label><input id="amt" inputmode="decimal" placeholder="مبلغ">
@@ -168,11 +169,11 @@ main{padding-bottom:136px}
 <div id="quick"></div>
 <div class="mut" id="msg" role="status">در حال بارگذاری…</div>
 </div>
-
+ 
 <h2>حساب</h2>
 <div class="box"><div class="mut">موجودی حساب</div><div class="big" id="balNow"></div><div id="balIn" class="in"></div><div id="balOut" class="out"></div>
 <label for="balNew">موجودی حساب جدید</label><input id="balNew" inputmode="numeric" placeholder="موجودی حساب جدید"><button class="go" id="balChange">تغییر موجودی</button><button type="button" id="balOff">خاموش کردن موجودی</button><button type="button" id="balOn" hidden>فعال کردن موجودی حساب</button></div>
-
+ 
 <h2>سقف خرج این ماه</h2>
 <div class="box"><div id="cyl"></div>
 <button id="manage">افزودن و ویرایش دکمه‌ها</button>
@@ -182,17 +183,17 @@ main{padding-bottom:136px}
 <label for="iMax">سقف ماهانه</label><input id="iMax" inputmode="numeric" placeholder="سقف خرج ماهانه (تومان)">
 <select id="iCat" aria-label="دسته"></select>
 <button class="go" id="iSave">ذخیره‌ی دکمه</button><div class="mut" id="iMsg" role="status"></div><button type="button" id="panelClose">✕ بستن</button></div></div>
-
+ 
 <h2>نقدی</h2>
 <div class="box"><div class="mut">موجودی نقدی</div><div class="big" id="cashNet"></div><div id="cashIn" class="in"></div><div id="cashOut" class="out"></div>
 <label for="cashStart">موجودی نقدی جدید</label><input id="cashStart" inputmode="numeric" placeholder="موجودی نقدی جدید"><button class="go" id="cashSave">تغییر موجودی</button><button type="button" id="cashOff">خاموش کردن موجودی</button><button type="button" id="cashOn" hidden>فعال کردن موجودی نقدی</button></div>
-
+ 
 <h2>این ماه</h2>
 <div class="box">
 <div id="month"></div>
 <div id="mchart"></div>
 </div>
-
+ 
 <h2>خرج‌هایی که نکردم</h2>
 <div class="box"><div class="big in" id="skipTotal"></div><div class="mut" id="skipMonth"></div>
 <label for="sAmt">مبلغ خرج‌نشده</label><input id="sAmt" inputmode="numeric" placeholder="مبلغی که خرج نکردی (تومان)">
@@ -200,20 +201,20 @@ main{padding-bottom:136px}
 <label for="sDate">تاریخ</label><input id="sDate" type="date" aria-label="تاریخ">
 <button class="go" id="sSave">اضافه کن</button><div class="mut" id="sMsg" role="status"></div>
 <ul id="skips"></ul></div>
-
+ 
 <h2>تقویم سود و زیان</h2>
 <div class="box"><div class="row"><button id="prev" style="width:auto">قبلی</button><b id="calTitle"></b><button id="next" style="width:auto">بعدی</button></div>
 <div id="cal"></div><div class="mut" id="dayInfo">روی هر روز بزن تا ثبت‌هایش را ببینی و ویرایش کنی.</div></div>
-
+ 
 <h2>درآمد ۱۴ روز اخیر</h2>
 <div class="box"><div id="chart" dir="ltr"></div><div class="mut" id="stats"></div></div>
-
+ 
 <h2>هزینه‌های این ماه به تفکیک</h2>
 <div class="box" id="cats"></div>
-
+ 
 <h2>گزارش ماهانه</h2>
 <ul id="report"></ul>
-
+ 
 <h2 id="listTitle">ثبت‌های امروز</h2>
 <div class="row"><button id="toggleList">نمایش ثبت‌ها</button><button id="addDay">افزودن برای این روز</button></div>
 <ul id="list" hidden></ul>
@@ -225,6 +226,7 @@ main{padding-bottom:136px}
 </main>
 <script>
 const $=id=>document.getElementById(id);
+$('apk').hidden=/; wv\)/.test(navigator.userAgent);
 let entries=[],cfg={goal:0,cur:'تومان',unit:'t'},type='in',col=null,local=false,ready=false;
 const latin=s=>s.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[,٬\/\s]/g,'').replace('٫','.');
 const num=s=>Number(latin(s))||0;
@@ -239,7 +241,7 @@ const fa=(s,o)=>new Intl.DateTimeFormat('fa-IR-u-ca-persian-nu-latn',o).format(n
 const monthKey=s=>fa(s,{year:'numeric',month:'numeric'});
 const sum=(a,t)=>a.filter(e=>e.type===t).reduce((x,e)=>x+e.amount,0);
 function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
-
+ 
 const ones=['','یک','دو','سه','چهار','پنج','شش','هفت','هشت','نه','ده','یازده','دوازده','سیزده','چهارده','پانزده','شانزده','هفده','هجده','نوزده'];
 const tens=['','','بیست','سی','چهل','پنجاه','شصت','هفتاد','هشتاد','نود'];
 const hundreds=['','صد','دویست','سیصد','چهارصد','پانصد','ششصد','هفتصد','هشتصد','نهصد'];
@@ -556,7 +558,7 @@ function showTab(n){tabBar.dataset.n=n;panes.forEach((p,i)=>{p.hidden=i!==n;tabB
   document.addEventListener('click',e=>{const t=e.target;if(t.id==='addDay'||t.id==='remind'||(t.textContent==='ویرایش'&&t.closest('#list')))showTab(0)},true);
   showTab(0);
 }
-
+ 
 function persianDate(id){
   const input=$(id),proto=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value'),wrap=el('div','','jd'),quick=el('div','','row'),panel=el('div','');
   const at=s=>new Date(s+'T12:00');let view;
@@ -611,3 +613,5 @@ function useLocal(){local=true;try{const s=JSON.parse(localStorage.getItem('ledg
 </script>
 </body>
 </html>
+
+ 
