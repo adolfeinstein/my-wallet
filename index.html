@@ -145,7 +145,7 @@ main{padding-bottom:136px}
 .tabs svg{width:22px;height:22px}
 #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .gauge{margin-top:18px;text-align:center}
-.gauge svg{display:block;width:100%;max-width:300px;margin:4px auto}
+.gauge svg{overflow:visible;display:block;width:100%;max-width:300px;margin:4px auto}
 .gauge .legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:.85rem}
 .gauge .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:5px}
 /* frosted glass cards on a black and white background */
@@ -187,6 +187,41 @@ button:focus-visible,select:focus-visible,input:focus-visible,#mchart>div:focus-
 @keyframes ulText{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes ulUp{to{transform:translateY(-100%)}}
 @media (prefers-reduced-motion:reduce){#unlock p{opacity:1}#unlock .ring{stroke-dashoffset:0}}
+/* purple neumorphic trial */
+:root,:root:not([data-theme=light]),:root[data-theme=dark]{--bg:#0d0e14;--card:#171922;--ink:#f1f0fa;--mut:#a3a3bd;--line:#2c2f3d;--ac:#b4a5dd;--pri:#b4a5dd;--gold:#b4a5dd;--in:#f1f0fa;--out:#c5b9e4}
+body{background:radial-gradient(520px 420px at 0 12%,#4a407030,transparent 70%),radial-gradient(420px 380px at 100% 85%,#1c3a5a30,transparent 70%),#08080d;background-attachment:fixed}
+main>.row h1{border:0;letter-spacing:.14em;text-shadow:0 0 10px #b4a5dd44}
+h2{color:var(--ink)}
+.box,.qc,.hero,.cyl{background:linear-gradient(145deg,#222531,#14161e);color:var(--ink);border:1px solid #ffffff14;border-top-color:#ffffff33;border-radius:28px;box-shadow:12px 14px 28px -8px #000c,-6px -6px 18px -8px #ffffff17;-webkit-backdrop-filter:none;backdrop-filter:none}
+.hero{--mut:#a3a3bd;--ink:#f1f0fa;--in:#f1f0fa;--out:#c5b9e4;--line:#2c2f3d;--card:#171922}
+.total{color:var(--ink);text-shadow:0 0 10px #b4a5dd44}
+#eye{color:var(--ink);border-color:var(--line)}
+.day{border-top-color:var(--line)}
+input,select,textarea{background:#0c0d13;border-color:#ffffff0f;border-radius:16px;box-shadow:inset 3px 4px 10px #000a,inset -2px -2px 6px #ffffff0d}
+button,#apk{background:linear-gradient(145deg,#262a37,#161821);border:1px solid #ffffff17;border-radius:999px;box-shadow:5px 6px 12px -4px #000b,-3px -3px 8px -4px #ffffff1f}
+#cal button,.jd .days button{border-radius:12px;box-shadow:none}
+button.go,button.on,.qc button:active{background:linear-gradient(135deg,#c5b9e4,#9486bd);color:#fff;border-color:#d6cdea;box-shadow:0 0 10px -4px #a797cc66}
+button.go:hover{background:linear-gradient(135deg,#d3c9ec,#a193c8);border-color:#e4def2}
+button.danger{background:none;box-shadow:none;border-color:transparent}
+.bar{background:#0a0b10;box-shadow:inset 0 1px 3px #000}
+.bar i,#cats .bar i{background:linear-gradient(90deg,#c5b9e4,#9486bd);box-shadow:0 0 5px #b4a5dd66}
+.tabs{background:linear-gradient(145deg,#222531,#14161e);border-radius:999px;box-shadow:0 16px 36px -8px #000,inset 0 1px 0 #ffffff1f}
+.tabs::before{border-radius:999px;background:#b4a5dd22;box-shadow:0 0 10px -4px #b4a5dd55,inset 0 0 0 1px #b4a5dd55}
+.tabs button,.tabs button.on{background:none;border:0;box-shadow:none}
+.tabs button.on{color:#c5b9e4;text-shadow:0 0 6px #b4a5dd66}
+#toast{background:#242735;color:var(--ink);box-shadow:0 0 10px -4px #b4a5dd66}
+#balOff,#balOn,#cashOff,#cashOn{margin-top:18px}
+#cyl{gap:14px;padding:6px}
+.cyl{width:calc(33.3% - 10px);padding:10px 4px}
+.tube{width:48px;height:82px;border-radius:8px 8px 18px 18px}
+.row:has(>#toggleList){gap:14px}
+.row:has(>#allBtn){margin-block:14px}
+/* liquid glass tabs + swipe */
+main{touch-action:pan-y}
+.tabs{touch-action:none;background:linear-gradient(160deg,#ffffff26,#ffffff0a 45%,#ffffff14);-webkit-backdrop-filter:blur(22px) saturate(190%);backdrop-filter:blur(22px) saturate(190%);border:1px solid #ffffff38;box-shadow:inset 0 1px 1px #ffffff66,inset 0 -8px 16px -10px #ffffff40,0 16px 36px -10px #000c;border-radius:999px}
+.tabs::before{border-radius:999px;background:linear-gradient(170deg,#ffffff4d,#ffffff12 50%,#ffffff2b);box-shadow:inset 0 1px 1px #ffffffaa,inset 0 -2px 6px #ffffff33,0 6px 16px -6px #000a;transition:transform .45s cubic-bezier(.3,1.5,.5,1),scale .2s}
+.tabs.drag::before{transform:translateX(var(--x));scale:1.07;transition:scale .2s}
+.tabs button.on{color:#fff}
 </style>
 </head>
 <body>
@@ -261,6 +296,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,#mchart>div:focus-
 
 <h2 id="listTitle">ثبت‌های امروز</h2>
 <div class="row"><button id="toggleList">نمایش ثبت‌ها</button><button id="addDay">افزودن برای این روز</button></div>
+<div class="row"><button type="button" id="allBtn" aria-pressed="false">همه‌ی ثبت‌ها</button></div>
 <div class="row" id="filters" style="margin-top:8px"><select id="fOrder" aria-label="ترتیب"><option value="new">جدید به قدیم</option><option value="old">قدیم به جدید</option></select><select id="fPay" aria-label="روش پرداخت"><option value="">نقدی و کارت</option><option value="cash">نقدی</option><option value="card">حساب</option></select><select id="fType" aria-label="نوع"><option value="">درآمد و هزینه</option><option value="in">درآمد</option><option value="out">هزینه</option></select></div>
 <ul id="list" hidden></ul>
 <h2>پشتیبان</h2>
@@ -318,7 +354,7 @@ function renderCal(){
   while(monthKey(iso(d))===key){
     const date=iso(d),a=entries.filter(e=>e.date===date&&e.type!=='skip'),v=sum(a,'in')-sum(a,'out');
     const b=el('button',fmt(dayNum(d)),(v>0?'pos':v<0?'neg':'')+(date===ago(0)?' now':''));
-    b.onclick=()=>{selDay=date;showDay();$('listTitle').scrollIntoView({behavior:'smooth'})};
+    b.onclick=()=>{selDay=date;allMode=false;showDay();$('listTitle').scrollIntoView({behavior:'smooth'})};
     cells.push(b);d.setDate(d.getDate()+1);
   }
   $('cal').replaceChildren(...cells);
@@ -419,17 +455,29 @@ function renderSkip(){
   $('skips').replaceChildren(...all.map(e=>{
     const li=el('li','');li.append(el('span',fa(e.date,{month:'long',day:'numeric'})+(e.name?'، '+e.name:'')+': '+money(e.amount)),delBtn(e,'حذف'));return li}));
 }
-const gaugeColors=['#cbe34d','#6fc3a8','#e3b85c','#d78181','#8fa8e8','#b99ad9','#9aa5a9'];
+const gaugeColors=['#b4a5dd','#ffffff','#9486bd','#cdbbff','#7fd8ff','#e9e4ff','#5b6bff'];
 function svgEl(tag,attrs){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e}
+let gaugeId=0;
 function gauge(title,parts,empty){
   const box=el('div','','gauge');box.append(el('b',title));
   const total=parts.reduce((x,p)=>x+p[1],0);
   if(!total){box.append(el('div',empty,'mut'));return box}
   const svg=svgEl('svg',{viewBox:'0 0 200 112',role:'img','aria-label':title}),arc='M30 100A70 70 0 0 1 170 100';
   for(let d=0;d<=180;d+=6){const r=d*Math.PI/180,c=-Math.cos(r),n=-Math.sin(r);svg.append(svgEl('line',{x1:100+83*c,y1:100+83*n,x2:100+90*c,y2:100+90*n,stroke:'var(--mut)','stroke-width':1}))}
-  svg.append(svgEl('path',{d:arc,fill:'none',stroke:'var(--line)','stroke-width':14,'stroke-linecap':'round'}));
-  let start=0;
-  parts.forEach(([,v],i)=>{const len=v/total*100;if(len)svg.append(svgEl('path',{d:arc,fill:'none',stroke:gaugeColors[i%gaugeColors.length],'stroke-width':14,pathLength:100,'stroke-dasharray':len+' 200','stroke-dashoffset':-start}));start+=len});
+  svg.append(svgEl('path',{d:arc,fill:'none',stroke:'var(--line)','stroke-width':8,'stroke-linecap':'round'}));
+  // smooth colour ring with soft glow
+  const segs=[];let start=0;
+  parts.forEach(([,v],i)=>{const len=v/total;if(len){segs.push({a:start,b:start+len,c:gaugeColors[i%gaugeColors.length]});start+=len}});
+  const mix=(x,y,t)=>'#'+[1,3,5].map(k=>Math.round(parseInt(x.slice(k,k+2),16)*(1-t)+parseInt(y.slice(k,k+2),16)*t).toString(16).padStart(2,'0')).join('');
+  const colorAt=f=>{for(let i=0;i<segs.length-1;i++){const l=segs[i],r=segs[i+1],w=Math.min(.09,(l.b-l.a)/2,(r.b-r.a)/2);if(f<l.b-w)return l.c;if(f<=l.b+w){const t=(f-l.b+w)/(2*w);return mix(l.c,r.c,t*t*(3-2*t))}}return segs[segs.length-1].c};
+  const at=f=>[100-70*Math.cos(Math.PI*f),100-70*Math.sin(Math.PI*f)];
+  const ring=svgEl('g',{}),N=120;
+  for(let k=0;k<N;k++){const [x1,y1]=at(k/N),[x2,y2]=at(Math.min(1,(k+1.4)/N));ring.append(svgEl('path',{d:'M'+x1+' '+y1+'A70 70 0 0 1 '+x2+' '+y2,fill:'none',stroke:colorAt((k+.5)/N),'stroke-width':8}))}
+  for(const [f,c] of [[0,segs[0].c],[1,segs[segs.length-1].c]]){const [x,y]=at(f);ring.append(svgEl('circle',{cx:x,cy:y,r:4,fill:c}))}
+  const gid='glow'+(++gaugeId),blur=svgEl('filter',{id:gid,x:'-40%',y:'-60%',width:'180%',height:'220%'});
+  blur.append(svgEl('feGaussianBlur',{stdDeviation:2.5}));
+  const glow=ring.cloneNode(true);glow.setAttribute('filter','url(#'+gid+')');glow.setAttribute('opacity','.22');
+  svg.append(blur,glow,ring);
   const top=parts.reduce((a,b)=>b[1]>a[1]?b:a);
   const big=svgEl('text',{x:100,y:88,'text-anchor':'middle',fill:'var(--ink)','font-size':28,'font-weight':800,direction:'ltr'});big.textContent=Math.round(top[1]/total*100)+'%';
   const small=svgEl('text',{x:100,y:104,'text-anchor':'middle',fill:'var(--mut)','font-size':10});small.textContent=top[0];
@@ -441,12 +489,13 @@ function gauge(title,parts,empty){
 let openGauge=null;
 function renderGauges(m){
   const spent={};
-  for(const e of m)if(e.type==='out'){const k=e.name||e.cat||'سایر';spent[k]=(spent[k]||0)+e.amount}
+  const fixed=items();
+  for(const e of m)if(e.type==='out'){const it=fixed.find(x=>e.item===x.id||e.name===x.name);if(it)spent[it.name]=(spent[it.name]||0)+e.amount}
   let parts=Object.entries(spent).sort((a,b)=>b[1]-a[1]);
   if(parts.length>6)parts=[...parts.slice(0,5),['بقیه',parts.slice(5).reduce((x,p)=>x+p[1],0)]];
   const inc=m.filter(e=>e.type==='in'),cash=sum(inc.filter(e=>e.cash),'in');
   $('gauges').replaceChildren(
-    gauge('هزینه‌ها برای چه بوده',parts,'این ماه هزینه‌ای ثبت نشده.'),
+    gauge('هزینه‌های ثابت',parts,'این ماه هزینه‌ی ثابتی ثبت نشده.'),
     gauge('درآمد از کجا بوده',[['کارت و حساب',sum(inc,'in')-cash],['نقدی',cash]],'این ماه درآمدی ثبت نشده.'));
   [...$('gauges').children].forEach((g,i)=>g.hidden=openGauge!==['out','in'][i]);
 }
@@ -559,22 +608,27 @@ function listLabel(n){dayCount=n;$('toggleList').textContent=($('list').hidden?'
 $('toggleList').onclick=()=>{$('list').hidden=!$('list').hidden;listLabel(dayCount)};
 function entryRow(e){
     const li=el('li',''),info=el('div','');
-    info.append(el('div',(e.type==='in'?'+ ':'− ')+money(e.amount),e.type),el('div',fa(e.date,{month:'long',day:'numeric'})+(e.cash?'، نقدی':'')+(e.name?'، '+e.name:'')+(e.cat?'، '+e.cat:''),'mut'));
+    info.append(el('div',(e.type==='in'?'+ ':'− ')+money(e.amount),e.type),el('div',fa(e.date,allMode?{year:'numeric',month:'long',day:'numeric'}:{month:'long',day:'numeric'})+(e.cash?'، نقدی':'')+(e.name?'، '+e.name:'')+(e.cat?'، '+e.cat:''),'mut'));
     const btns=el('div',''),ed=el('button','ویرایش');
     ed.onclick=()=>{editing=e;$('pay').value=e.cash?'cash':'card';$(e.type==='in'?'tIn':'tOut').click();$('amt').value=e.amount*unit();showWords();$('date').value=e.date;if(e.cat)$('cat').value=e.cat;$('item').value=items().find(x=>x.id===e.item||x.name===e.name)?.id||'';$('save').textContent='ذخیره‌ی تغییر';$('msg').textContent='مبلغ را اصلاح کن و ذخیره را بزن.';$('amt').scrollIntoView({block:'center'})};
     btns.append(ed,' ',delBtn(e,'حذف'));li.append(info,btns);return li}
+let allMode=false;
 function showDay(){
   if(!selDay)return;
   const a=entries.filter(e=>e.date===selDay&&(e.type==='in'||e.type==='out')).sort((x,y)=>y.at-x.at),v=sum(a,'in')-sum(a,'out');
+  const src=allMode?entries.filter(e=>e.type==='in'||e.type==='out').sort((x,y)=>y.date.localeCompare(x.date)||y.at-x.at):a;
   $('dayInfo').textContent=fa(selDay,{month:'long',day:'numeric'})+': '+(v>0?'سود '+money(v):v<0?'زیان '+money(-v):a.length?'سر به سر':'ثبتی ندارد');
   $('addDay').onclick=()=>{$('date').value=selDay;$('msg').textContent='تاریخ انتخاب شد؛ مبلغ را وارد کن.';$('amt').scrollIntoView({block:'center'})};
   $('listTitle').textContent='ثبت‌های '+fa(selDay,{weekday:'long',day:'numeric',month:'long'});
   const pay=$('fPay').value,kind=$('fType').value;
-  const shown=a.filter(e=>(!pay||(pay==='cash')===!!e.cash)&&(!kind||e.type===kind));
+  const shown=src.filter(e=>(!pay||(pay==='cash')===!!e.cash)&&(!kind||e.type===kind));
   if($('fOrder').value==='old')shown.reverse();
-  $('list').replaceChildren(...(shown.length?shown.map(entryRow):[el('li',a.length?'با این فیلتر ثبتی نیست.':'برای این روز ثبتی نداری.','mut')]));
+  $('list').replaceChildren(...(shown.length?shown.map(entryRow):[el('li',src.length?'با این فیلتر ثبتی نیست.':'برای این روز ثبتی نداری.','mut')]));
+  if(allMode)$('listTitle').textContent='همه‌ی ثبت‌ها';
+  $('allBtn').textContent=allMode?'فقط روز انتخاب‌شده':'همه‌ی ثبت‌ها';$('allBtn').setAttribute('aria-pressed',allMode);
   listLabel(shown.length);
 }
+$('allBtn').onclick=()=>{allMode=!allMode;$('list').hidden=false;showDay()};
 for(const id of ['fOrder','fPay','fType'])$(id).onchange=()=>{$('list').hidden=false;showDay()};
 function delBtn(e,label){
   const b=el('button',label,'danger');
@@ -712,6 +766,23 @@ function useLocal(){local=true;navigator.storage?.persist?.().catch(()=>{});try{
     start();
   },()=>{$('msg').textContent='اطلاعات خوانده نشد؛ صفحه را دوباره باز کن.'});
 })().catch(useLocal);
+</script>
+<script>
+(()=>{const bar=document.querySelector('.tabs'),main=document.querySelector('main');if(!bar||!main)return;
+const cur=()=>+bar.dataset.n||0,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const go=n=>{if(n===cur()||n<0||n>1)return;showTab(n);scrollTo(0,0);const p=document.querySelectorAll('.pane')[n];if(!calm)p.animate([{opacity:.2,transform:'translateX('+(n?-60:60)+'px)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'})};
+let s=null;
+main.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||!e.isPrimary||e.target.closest('input,select,textarea,.tabs,#chart,#unlock'))return;const p=e.target.closest('.pane');if(p)s={x:e.clientX,y:e.clientY,p,dx:0,on:false}});
+main.addEventListener('pointermove',e=>{if(!s)return;const dx=e.clientX-s.x,dy=e.clientY-s.y;if(!s.on){if(Math.abs(dx)<14||Math.abs(dx)<Math.abs(dy)*1.5)return;s.on=true}s.dx=dx;const can=dx>0?cur()===0:cur()===1;s.p.style.transform='translateX('+dx*(can?.45:.12)+'px)'});
+const end=e=>{if(!s)return;const {p,dx,on}=s;s=null;p.style.transform='';if(on&&e.type==='pointerup'&&Math.abs(dx)>70)go(cur()+(dx>0?1:-1))};
+addEventListener('pointerup',end);addEventListener('pointercancel',end);
+let d=null,skip=false;
+bar.addEventListener('pointerdown',e=>{d={x:e.clientX,w:(bar.clientWidth-12)/2,base:cur(),on:false}});
+bar.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x;if(!d.on){if(Math.abs(dx)<8)return;d.on=true;bar.setPointerCapture(e.pointerId);bar.classList.add('drag')}d.pos=Math.max(-d.w,Math.min(0,-d.base*d.w+dx));bar.style.setProperty('--x',d.pos+'px')});
+const drop=()=>{if(!d)return;const {on,pos,w}=d;d=null;if(!on)return;bar.classList.remove('drag');go(pos<-w/2?1:0);skip=true;setTimeout(()=>skip=false,50)};
+bar.addEventListener('pointerup',drop);bar.addEventListener('pointercancel',drop);
+bar.addEventListener('click',e=>{if(skip){e.stopPropagation();e.preventDefault()}},true);
+})();
 </script>
 </body>
 </html>
