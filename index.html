@@ -186,6 +186,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,#mchart>div:focus-
 @keyframes ulPop{50%{transform:scale(1.15)}}
 @keyframes ulText{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes ulUp{to{transform:translateY(-100%)}}
+@media (prefers-reduced-motion:reduce){#unlock p{opacity:1}#unlock .ring{stroke-dashoffset:0}}
 </style>
 </head>
 <body>
@@ -398,6 +399,7 @@ $('iSave').onclick=()=>{
   const name=$('iName').value.trim(),amt=num($('iAmt').value)/unit();
   if(!ready)return;
   if(!name||num($('iMax').value)<=0){$('iMsg').textContent='نام و سقف خرج را وارد کن.';return}
+  if(editItem&&items().some(x=>x.name===name&&x.id!==editItem)){$('iMsg').textContent='این اسم تکراری است؛ اسم دیگری بنویس.';return}
   const it={id:editItem||'i'+Date.now(),name,amt,max:num($('iMax').value)/unit(),cat:$('iCat').value};
   const old=items(),same=old.find(x=>x.id===editItem)||old.find(x=>x.name===name);
   if(same)it.id=same.id;
@@ -407,14 +409,14 @@ $('iSave').onclick=()=>{
 function remind(){
   let at=0;try{at=Number(localStorage.getItem('bakAt'))}catch{}
   at=at||Math.min(Date.now(),...entries.map(e=>e.at));
-  $('remind').hidden=Date.now()-at<21*864e5;
+  $('remind').hidden=Date.now()-at<5*864e5;
 }
 $('remind').onclick=()=>$('backup').scrollIntoView({block:'center'});
 function renderSkip(){
   const all=entries.filter(e=>e.type==='skip').sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at);
   $('skipTotal').textContent=money(sum(all,'skip'));
   $('skipMonth').textContent='جمع کل. این ماه: '+money(sum(all.filter(e=>monthKey(e.date)===monthKey(ago(0))),'skip'));
-  $('skips').replaceChildren(...all.slice(0,30).map(e=>{
+  $('skips').replaceChildren(...all.map(e=>{
     const li=el('li','');li.append(el('span',fa(e.date,{month:'long',day:'numeric'})+(e.name?'، '+e.name:'')+': '+money(e.amount)),delBtn(e,'حذف'));return li}));
 }
 const gaugeColors=['#cbe34d','#6fc3a8','#e3b85c','#d78181','#8fa8e8','#b99ad9','#9aa5a9'];
@@ -482,7 +484,7 @@ function renderCash(){
   $('cashOut').textContent='پرداخت نقدی: '+money(o);
   $('cashNet').textContent=money(now);$('cashNet').className='big '+(now<0?'out':'in');
 }
-$('cashOff').onclick=()=>{if(!ready)return;cfg={...cfg,cashOff:true};saveCfg()};
+$('cashOff').onclick=()=>{if(!ready)return;const b=$('cashOff');if(b.textContent!=='مطمئنی؟'){b.textContent='مطمئنی؟';return}b.textContent='خاموش کردن موجودی';cfg={...cfg,cashOff:true};saveCfg()};
 $('cashOn').onclick=()=>{if(!ready)return;cfg={...cfg,cashOff:false};saveCfg()};
 $('cashStart').oninput=()=>groupInput($('cashStart'));
 $('cashSave').onclick=()=>{
@@ -607,7 +609,7 @@ $('save').onclick=async()=>{
 };
 $('backup').onclick=async()=>{
   if(!ready)return;
-  $('bak').value=JSON.stringify({entries,cfg:{items:cfg.items||null,bal:cfg.bal||null,cashBal:cfg.cashBal||null}});
+  $('bak').value=JSON.stringify({entries,cfg:{items:cfg.items||null,bal:cfg.bal||null,cashBal:cfg.cashBal||null,balOff:!!cfg.balOff,cashOff:!!cfg.cashOff,cur:cfg.cur}});
   try{localStorage.setItem('bakAt',Date.now())}catch{}
   $('remind').hidden=true;
   try{await navigator.clipboard.writeText($('bak').value);$('bakMsg').textContent='کپی شد. در Notes بچسبان و نگهش دار.'}
@@ -623,6 +625,8 @@ $('restore').onclick=async()=>{
     if(Array.isArray(saved.items))patch.items=saved.items.filter(i=>i&&typeof i.name==='string'&&i.amt>=0&&i.max>=0);
     if(saved.bal&&Number.isFinite(saved.bal.start))patch.bal=saved.bal;
     if(saved.cashBal&&Number.isFinite(saved.cashBal.start))patch.cashBal=saved.cashBal;
+    for(const k of ['balOff','cashOff'])if(typeof saved[k]==='boolean')patch[k]=saved[k];
+    if(saved.cur==='تومان'||saved.cur==='ریال')patch.cur=saved.cur;
     cfg={...cfg,...patch};await saveCfg();
     if(local){const ids=new Set(list.map(e=>e.id));entries=[...entries.filter(e=>!ids.has(e.id)),...list];persist();render()}
     else for(const {id,...e} of list)await col.doc(id).set(e);
@@ -696,7 +700,7 @@ const toastBox=el('div','');toastBox.id='toast';toastBox.setAttribute('aria-hidd
 for(const id of ['msg','sMsg','iMsg','bakMsg'])new MutationObserver(()=>{const t=$(id).textContent;if(!ready||!t||t.startsWith('اطلاعات'))return;toastBox.textContent=t;toastBox.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toastBox.classList.remove('show'),2500)}).observe($(id),{childList:true});
 $('eye').addEventListener('click',()=>{const t=$('kTotal');t.classList.remove('reveal');void t.offsetWidth;t.classList.add('reveal')});
 function start(){ready=true;$('save').disabled=false;$('msg').textContent='';render()}
-function useLocal(){local=true;try{const s=JSON.parse(localStorage.getItem('ledger'));if(s){entries=s.entries;cfg=s.cfg}}catch{}start();$('msg').textContent='اطلاعات فقط در همین مرورگر ذخیره می‌شود.'}
+function useLocal(){local=true;navigator.storage?.persist?.().catch(()=>{});try{const s=JSON.parse(localStorage.getItem('ledger'));if(s){entries=s.entries;cfg=s.cfg}}catch{}start();$('msg').textContent='اطلاعات فقط در همین مرورگر ذخیره می‌شود.'}
 (async()=>{
   const db=window.claude&&await window.claude.use('db'),user=db&&await window.claude.use('user');
   const uid=user&&await user.id();
