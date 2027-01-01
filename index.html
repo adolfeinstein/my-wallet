@@ -271,6 +271,7 @@ main{touch-action:pan-y}
 @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 @keyframes pulse{50%{opacity:.35}}
 #account+.box{margin-top:24px}
+.cinfo{margin-top:8px;padding-top:6px;border-top:1px solid #ffffff1f;line-height:1.8}
 </style>
 </head>
 <body>
@@ -456,6 +457,8 @@ async function addQuick(it,btn){
   }catch{$('msg').textContent='ثبت نشد؛ دوباره امتحان کن.'}
   setTimeout(()=>btn.disabled=false,800);
 }
+let openCyl=null,editSkip=null;
+function endSkipEdit(){if(!editSkip)return;editSkip=null;$('sAmt').value=$('sName').value='';$('sDate').value=ago(0);$('sSave').textContent='اضافه کن'}
 function renderItems(){
   const chosen=$('item').value;
   $('item').replaceChildren(new Option('مربوط به: هیچ‌کدام',''),...items().map(it=>new Option('مربوط به: '+it.name,it.id)));
@@ -468,11 +471,20 @@ function renderItems(){
   const month=entries.filter(e=>e.type==='out'&&monthKey(e.date)===monthKey(ago(0)));
   const capped=items();
   $('cyl').replaceChildren(...(capped.length?capped.map(it=>{
-    const spent=month.filter(e=>e.item===it.id||e.name===it.name).reduce((x,e)=>x+e.amount,0),p=it.max?spent/it.max:0;
+    const bought=month.filter(e=>e.item===it.id||e.name===it.name),spent=bought.reduce((x,e)=>x+e.amount,0),p=it.max?spent/it.max:0;
     const box=el('div','','cyl'),tube=el('div','','tube'),water=el('i','');
     water.style.background=p>=1?'var(--out)':p>=0.8?'var(--gold)':'var(--in)';
     water.style.top=(100-Math.min(p,1)*92)+'%';water.hidden=!p;tube.append(water);
     box.append(tube,el('b',it.name),el('div',it.max?fmt(Math.round(p*100))+'٪':'بدون سقف'),el('div',!it.max?'خرج: '+amtText(spent):p>1?amtText(spent-it.max)+' بیشتر از سقف':amtText(it.max-spent)+' مانده',p>1?'out':'mut'));
+    const n=bought.length,price=it.amt||(n?spent/n:0),info=el('div','','cinfo');
+    const can=!it.max?'سقف تعیین نشده':!price?'هنوز خریدی نیست':fmt(Math.max(0,Math.floor((it.max-spent)/price+1e-9)))+' بار';
+    info.append(el('div','خرید کرده‌ای: '+fmt(n)+' بار'),el('div','می‌توانی: '+can));
+    if(!it.amt&&n&&it.max)info.append(el('div','بر اساس میانگین هر خرید','mut'));
+    info.hidden=openCyl!==it.id;box.append(info);
+    box.tabIndex=0;box.setAttribute('role','button');box.setAttribute('aria-expanded',openCyl===it.id);box.style.cursor='pointer';
+    const flip=ev=>{if(ev.target.closest('button'))return;openCyl=openCyl===it.id?null:it.id;
+      [...$('cyl').children].forEach((c,i)=>{const on=items()[i].id===openCyl;c.querySelector('.cinfo').hidden=!on;c.setAttribute('aria-expanded',on)})};
+    box.onclick=flip;box.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();flip(ev)}};
     return box}):[el('div','هنوز موردی نداری؛ از دکمه‌ی پایین اضافه کن.','mut')]));
   $('items').replaceChildren(...items().map(it=>{
     const li=el('li',''),btns=el('div',''),ed=el('button','ویرایش'),del=el('button','حذف','danger');
@@ -506,7 +518,10 @@ function renderSkip(){
   $('skipTotal').textContent=money(sum(all,'skip'));
   $('skipMonth').textContent='جمع کل. این ماه: '+money(sum(all.filter(e=>monthKey(e.date)===monthKey(ago(0))),'skip'));
   $('skips').replaceChildren(...all.map(e=>{
-    const li=el('li','');li.append(el('span',fa(e.date,{month:'long',day:'numeric'})+(e.name?'، '+e.name:'')+': '+money(e.amount)),delBtn(e,'حذف'));return li}));
+    const li=el('li','');li.append(el('span',fa(e.date,{month:'long',day:'numeric'})+(e.name?'، '+e.name:'')+': '+money(e.amount)));
+    const ed=el('button','ویرایش'),btns=el('div','');
+    ed.onclick=()=>{editSkip=e;$('sAmt').value=Math.round(e.amount*unit());groupInput($('sAmt'));$('sName').value=e.name||'';$('sDate').value=e.date;$('sSave').textContent='ذخیره‌ی تغییر';$('sMsg').textContent='مبلغ را اصلاح کن و ذخیره را بزن.';$('sAmt').scrollIntoView({block:'center'})};
+    btns.append(ed,' ',delBtn(e,'حذف'));li.append(btns);return li}));
 }
 const gaugeColors=['#b4a5dd','#ffffff','#9486bd','#cdbbff','#7fd8ff','#e9e4ff','#5b6bff'];
 function svgEl(tag,attrs){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e}
@@ -571,11 +586,11 @@ $('sSave').onclick=async()=>{
   const amount=num($('sAmt').value)/unit();
   if(!ready)return;
   if(amount<=0){$('sMsg').textContent='یک مبلغ معتبر وارد کن.';return}
-  const e={type:'skip',amount,name:$('sName').value.trim(),date:$('sDate').value||ago(0),at:Date.now()},id='s'+e.at;
+  const e={type:'skip',amount,name:$('sName').value.trim(),date:$('sDate').value||ago(0),at:editSkip?editSkip.at:Date.now()},id=editSkip?editSkip.id:'s'+e.at;
   $('sSave').disabled=true;
   try{
-    if(local){entries.push({...e,id});persist();render()}else await col.doc(id).set(e);
-    $('sAmt').value=$('sName').value='';$('sMsg').textContent='اضافه شد.';
+    if(local){entries=entries.filter(x=>x.id!==id);entries.push({...e,id});persist();render()}else await col.doc(id).set(e);
+    const edited=!!editSkip;endSkipEdit();$('sAmt').value=$('sName').value='';$('sMsg').textContent=edited?'تغییر ذخیره شد.':'اضافه شد.';
   }catch{$('sMsg').textContent='ثبت نشد؛ دوباره امتحان کن.'}
   $('sSave').disabled=false;
 };
@@ -686,6 +701,7 @@ for(const id of ['fOrder','fPay','fType'])$(id).onchange=()=>{$('list').hidden=f
 function delBtn(e,label){
   const b=el('button',label,'danger');
   b.onclick=async()=>{if(b.textContent===label){b.textContent='مطمئنی؟';return}
+    if(editSkip&&editSkip.id===e.id)endSkipEdit();
     if(editing&&editing.id===e.id){editing=null;$('save').textContent='ثبت';$('amt').value='';showWords()}
     try{if(local){entries=entries.filter(x=>x.id!==e.id);persist();render()}else await col.doc(e.id).delete();
     await adjust(e,null)}catch(err){b.textContent='حذف نشد: '+(err&&(err.code||err.message)||'خطا');alertMsg('انجام نشد؛ دوباره امتحان کن.')}};
@@ -693,7 +709,7 @@ function delBtn(e,label){
 function alertMsg(t){$('msg').textContent=t}
 function persist(){try{localStorage.setItem('ledger',JSON.stringify({entries,cfg}))}catch{$('msg').textContent='ذخیره در این مرورگر ممکن نیست.'}}
 async function saveCfg(){if(!ready)return;render();try{if(local)persist();else await col.doc('settings').set(cfg)}catch{$('msg').textContent='تنظیمات ذخیره نشد.'}}
-$('cur').onchange=()=>{for(const id of ['amt','balNew','cashStart','sAmt','iAmt','iMax'])$(id).value='';editing=null;editItem=null;$('save').textContent='ثبت';cfg={...cfg,cur:$('cur').value};saveCfg()};
+$('cur').onchange=()=>{endSkipEdit();for(const id of ['amt','balNew','cashStart','sAmt','iAmt','iMax'])$(id).value='';editing=null;editItem=null;$('save').textContent='ثبت';cfg={...cfg,cur:$('cur').value};saveCfg()};
 for(const [id,t] of [['tIn','in'],['tOut','out']])$(id).onclick=()=>{type=t;$('tIn').classList.toggle('on',t==='in');$('tOut').classList.toggle('on',t==='out');$('cat').hidden=t!=='out';$('item').hidden=t!=='out';pending=null};
 $('date').value=ago(0);
 $('save').onclick=async()=>{
@@ -733,7 +749,7 @@ $('resetYes').onclick=async()=>{
     else{for(const id of ids)await col.doc(id).delete();await col.doc('settings').set(fresh);entries=entries.filter(e=>!ids.includes(e.id));cfg=fresh}
     try{localStorage.removeItem('bakAt')}catch{}
     for(const x of document.querySelectorAll('input:not([type=date]),textarea'))x.value='';
-    editing=null;editItem=null;$('save').textContent='ثبت';$('resetAsk').hidden=true;render();
+    endSkipEdit();editing=null;editItem=null;$('save').textContent='ثبت';$('resetAsk').hidden=true;render();
     $('bakMsg').textContent='همه‌ی اطلاعات صفر شد.';
   }catch{$('bakMsg').textContent='پاک کردن کامل انجام نشد؛ دوباره امتحان کن.'}
   b.disabled=false;
