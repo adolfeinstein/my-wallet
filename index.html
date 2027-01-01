@@ -222,6 +222,24 @@ main{touch-action:pan-y}
 .tabs::before{border-radius:999px;background:linear-gradient(170deg,#ffffff4d,#ffffff12 50%,#ffffff2b);box-shadow:inset 0 1px 1px #ffffffaa,inset 0 -2px 6px #ffffff33,0 6px 16px -6px #000a;transition:transform .45s cubic-bezier(.3,1.5,.5,1),scale .2s}
 .tabs.drag::before{transform:translateX(var(--x));scale:1.07;transition:scale .2s}
 .tabs button.on{color:#fff}
+#daily{margin-top:16px;position:relative}
+#dEye{position:absolute;top:14px;left:14px;width:44px;height:44px;padding:10px;border-radius:50%}
+#dEye svg{width:22px;height:22px;display:block}
+#daily .bar{height:8px;margin:8px 0}
+.hero.hero{--ink:#17161c;--mut:#4d4b56;background:linear-gradient(135deg,#ffffff 0%,#eef0f2 28%,#ffffff 46%,#e0e3e7 70%,#fcfdfe 100%);color:#17161c;border:1px solid #fff;box-shadow:inset 0 1px 0 #fff,inset 0 -8px 18px #858b9429,0 14px 30px -14px #000}
+.hero.hero .total{color:#17161c;text-shadow:0 1px 0 #fff}
+.hero.hero #eye{color:#17161c;background:linear-gradient(145deg,#ffffff,#e2e5e9);border-color:#0000001f;box-shadow:0 3px 8px -3px #0006}
+#toast{top:calc(12px + env(safe-area-inset-top,0px));bottom:auto;left:16px;right:16px;width:fit-content;max-width:min(380px,calc(100% - 32px));display:flex;align-items:center;gap:12px;padding:10px 12px;padding-inline-end:20px;border-radius:26px;background:#fbfaf6f2;color:#17161c;font-weight:800;text-align:start;border:1px solid #fff;box-shadow:0 18px 40px -12px #000b,inset 0 1px 0 #fff;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);opacity:0;transform:translateY(-24px) scale(.5);transition:opacity .2s,transform .3s ease-in}
+#toast.show{opacity:1;transform:none;transition:opacity .2s,transform .55s cubic-bezier(.34,1.56,.64,1)}
+#toast::before{content:'';flex:none;box-sizing:border-box;width:30px;height:30px;border-radius:50%;border:2px solid #8f7cc4;background:#b4a5dd2e}
+#toast::after{content:'';position:absolute;inset-inline-start:23px;top:50%;width:6px;height:11px;margin-top:-8px;border:solid #5f4b99;border-width:0 2px 2px 0;transform:rotate(45deg)}
+#toast.show::before{animation:icPop .6s cubic-bezier(.34,1.56,.64,1) .08s both}
+#toast.show::after{animation:icCheck .35s ease-out .3s both}
+#toast.bad::before{border-color:#d08a1c;background:#d6b46a33}
+#toast.bad::after{content:'!';border:0;transform:none;width:12px;height:20px;margin-top:-10px;inset-inline-start:21px;color:#a4660a;font-size:1rem;line-height:20px;text-align:center}
+@keyframes icPop{from{transform:scale(.2) rotate(-30deg)}}
+@keyframes icCheck{from{clip-path:inset(0 100% 100% 0);opacity:0}to{clip-path:inset(0 0 0 0);opacity:1}}
+@media(prefers-reduced-motion:reduce){#toast,#toast::before,#toast::after{animation:none!important;transition:opacity .2s!important;transform-origin:center}#toast{transform:none}}
 </style>
 </head>
 <body>
@@ -232,6 +250,7 @@ main{touch-action:pan-y}
 <div class="mut" id="compare"></div>
 <div id="hero"><div id="jar" aria-hidden="true"><div id="water"></div></div><div id="mood"></div></div>
 <div class="hero"><div>موجودی قابل استفاده</div><div class="totalRow"><div class="total" id="kTotal">••••••</div><button type="button" id="eye" aria-label="نمایش موجودی" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path id="slash" d="M4 4l16 16"/></svg></button></div><div class="note" id="kNote"></div></div>
+<div class="box" id="daily"><button type="button" id="dEye" aria-pressed="false"></button><div class="mut">سقف خرج امروز</div><div class="big" id="dLeft">…</div><div class="bar"><i id="dBar"></i></div><div class="mut" id="dInfo"></div></div>
 <button id="remind" hidden>مدتی است پشتیبان نگرفته‌ای. برای گرفتنش بزن.</button>
 
 <div class="box">
@@ -302,7 +321,9 @@ main{touch-action:pan-y}
 <h2>پشتیبان</h2>
 <div class="box"><button id="backup">کپی پشتیبان</button>
 <textarea id="bak" rows="3" dir="ltr" placeholder="برای بازیابی، متن پشتیبان را اینجا بچسبان"></textarea>
-<button id="restore">بازیابی</button><div class="mut" id="bakMsg" role="status"></div></div>
+<button id="restore">بازیابی</button><div class="mut" id="bakMsg" role="status"></div>
+<button type="button" id="reset" style="color:var(--out);margin-top:16px">ریست کردن اطلاعات</button>
+<div id="resetAsk" role="alert" hidden><div>مطمئنی؟ همه‌ی ثبت‌ها، موجودی‌ها و تنظیمات پاک می‌شود و برنمی‌گردد.</div><div class="row"><button type="button" id="resetYes" style="color:var(--out)">بله، پاک کن</button><button type="button" id="resetNo">انصراف</button></div></div></div>
 <a id="apk" href="https://github.com/adolfeinstein/my-wallet/raw/main/WALLET.apk" download="WALLET.apk">دانلود نسخه‌ی اندروید</a>
 
 <div id="unlock" role="status" hidden><svg viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><circle cx="48" cy="48" r="44" opacity=".2"/><circle class="ring" cx="48" cy="48" r="44" pathLength="100" transform="rotate(-90 48 48)"/><g class="arrow"><path d="M48 24v34M34 46l14 14 14-14"/></g><path d="M32 70h32"/></svg><p>دانلود شروع شد</p><i></i></div>
@@ -579,7 +600,7 @@ function render(){
   renderCash();
   renderSkip();
   monthChart();
-  showTotal();showNote();
+  showTotal();showNote();renderDaily();
   remind();
   queueMicrotask(enhance);
   const m=entries.filter(e=>monthKey(e.date)===monthKey(ago(0)));
@@ -669,6 +690,22 @@ $('backup').onclick=async()=>{
   try{await navigator.clipboard.writeText($('bak').value);$('bakMsg').textContent='کپی شد. در Notes بچسبان و نگهش دار.'}
   catch{$('bak').select();$('bakMsg').textContent='متن داخل کادر را دستی کپی کن.'}
 };
+$('reset').onclick=()=>{if(ready)$('resetAsk').hidden=false};
+$('resetNo').onclick=()=>{$('resetAsk').hidden=true};
+$('resetYes').onclick=async()=>{
+  if(!ready)return;
+  const b=$('resetYes');b.disabled=true;
+  try{
+    const ids=entries.map(e=>e.id),fresh={cur:cfg.cur||'تومان',unit:'t'};
+    if(local){entries=[];cfg=fresh;persist()}
+    else{for(const id of ids)await col.doc(id).delete();await col.doc('settings').set(fresh);entries=entries.filter(e=>!ids.includes(e.id));cfg=fresh}
+    try{localStorage.removeItem('bakAt')}catch{}
+    for(const x of document.querySelectorAll('input:not([type=date]),textarea'))x.value='';
+    editing=null;editItem=null;$('save').textContent='ثبت';$('resetAsk').hidden=true;render();
+    $('bakMsg').textContent='همه‌ی اطلاعات صفر شد.';
+  }catch{$('bakMsg').textContent='پاک کردن کامل انجام نشد؛ دوباره امتحان کن.'}
+  b.disabled=false;
+};
 $('restore').onclick=async()=>{
   if(!ready)return;
   try{
@@ -699,6 +736,22 @@ function showTotal(){
   $('eye').setAttribute('aria-label',totalOn?'پنهان کردن موجودی':'نمایش موجودی');
 }
 $('eye').onclick=()=>{totalOn=!totalOn;showTotal()};
+function renderDaily(){
+  if(!$('dEye').firstChild)$('dEye').append($('eye').querySelector('svg').cloneNode(true));
+  $('dEye').querySelector('path:last-child').style.display=dailyOn?'none':'';
+  $('dEye').setAttribute('aria-pressed',dailyOn);
+  $('dEye').setAttribute('aria-label',dailyOn?'پنهان کردن سقف خرج':'نمایش سقف خرج');
+  if(!dailyOn){$('dLeft').textContent='••••••';$('dLeft').className='big';$('dBar').style.width='0';$('dInfo').textContent='';return}
+  const today=ago(0),key=monthKey(today),spent=sum(entries.filter(e=>e.date===today&&e.type==='out'),'out');
+  let days=0;for(const d=new Date(today+'T12:00');monthKey(iso(d))===key;d.setDate(d.getDate()+1))days++;
+  const limit=Math.max(0,Math.floor((available()+spent)/days)),left=limit-spent,p=limit?spent/limit:spent?1.01:0;
+  $('dLeft').textContent=money(Math.abs(left));
+  $('dLeft').className='big '+(left<0?'out':'');
+  $('dBar').style.width=Math.min(p,1)*100+'%';
+  $('dInfo').textContent=(!limit&&!spent?'موجودی‌ای برای خرج کردن نمانده.':left<0?'از سقف امروز رد شدی.':'امروز می‌توانی خرج کنی.')+' سقف: '+money(limit)+'، خرج امروز: '+money(spent)+'، روزهای مانده‌ی ماه: '+days;
+}
+let dailyOn=false;
+$('dEye').onclick=()=>{dailyOn=!dailyOn;if(ready)renderDaily()};
 function showNote(){const on=[!cfg.balOff&&'موجودی حساب',!cfg.cashOff&&'موجودی نقدی'].filter(Boolean);$('kNote').textContent=on.join(' + ')||'هیچ موجودی‌ای فعال نیست.'}
 const panes=[el('div',''),el('div','')],tabBar=el('div','','tabs');
 function showTab(n){tabBar.dataset.n=n;panes.forEach((p,i)=>{p.hidden=i!==n;tabBar.children[i].className=i===n?'on':''})}
@@ -751,7 +804,7 @@ function enhance(){
   waves.disconnect();for(const t of document.querySelectorAll('.tube,#jar'))waves.observe(t);
 }
 const toastBox=el('div','');toastBox.id='toast';toastBox.setAttribute('aria-hidden','true');document.body.append(toastBox);let toastT;
-for(const id of ['msg','sMsg','iMsg','bakMsg'])new MutationObserver(()=>{const t=$(id).textContent;if(!ready||!t||t.startsWith('اطلاعات'))return;toastBox.textContent=t;toastBox.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toastBox.classList.remove('show'),2500)}).observe($(id),{childList:true});
+for(const id of ['msg','sMsg','iMsg','bakMsg'])new MutationObserver(()=>{const t=$(id).textContent;if(!ready||!t||t.startsWith('اطلاعات'))return;toastBox.textContent=t;toastBox.classList.toggle('bad',!/(?<!ن)شد/.test(t));toastBox.classList.remove('show');void toastBox.offsetWidth;toastBox.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toastBox.classList.remove('show'),2500)}).observe($(id),{childList:true});
 $('eye').addEventListener('click',()=>{const t=$('kTotal');t.classList.remove('reveal');void t.offsetWidth;t.classList.add('reveal')});
 function start(){ready=true;$('save').disabled=false;$('msg').textContent='';render()}
 function useLocal(){local=true;navigator.storage?.persist?.().catch(()=>{});try{const s=JSON.parse(localStorage.getItem('ledger'));if(s){entries=s.entries;cfg=s.cfg}}catch{}start();$('msg').textContent='اطلاعات فقط در همین مرورگر ذخیره می‌شود.'}
