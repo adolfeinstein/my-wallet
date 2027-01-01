@@ -270,6 +270,7 @@ main{touch-action:pan-y}
 @keyframes cardIn{from{opacity:0;transform:translateY(16px)}}
 @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 @keyframes pulse{50%{opacity:.35}}
+#account+.box{margin-top:24px}
 </style>
 </head>
 <body>
@@ -843,7 +844,7 @@ function useLocal(){local=true;navigator.storage?.persist?.().catch(()=>{});try{
 const SB_URL='https://czxstnlgomlobzvmzxfz.supabase.co',SB_KEY='sb_publishable_HOmm7kJggSDRUAzKNCUgxg_0abYQMSs';
 const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}},del:k=>{try{localStorage.removeItem(k)}catch{}}};
 function accountBox(text,label,action){
-  const box=el('div','','box'),b=el('button',label);b.type='button';b.onclick=action;
+  const box=el('div','','box'),b=el('button',label);b.type='button';b.onclick=action;box.id='account';
   box.append(el('div',text,'mut'),b);$('backup').closest('.box').before(box);
 }
 function sbCollection(sb,user){
