@@ -240,6 +240,8 @@ main{touch-action:pan-y}
 @keyframes icPop{from{transform:scale(.2) rotate(-30deg)}}
 @keyframes icCheck{from{clip-path:inset(0 100% 100% 0);opacity:0}to{clip-path:inset(0 0 0 0);opacity:1}}
 @media(prefers-reduced-motion:reduce){#toast,#toast::before,#toast::after{animation:none!important;transition:opacity .2s!important;transform-origin:center}#toast{transform:none}}
+.login{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:20px;background:#0c0d0ef2}
+.login .box{width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px;text-align:center}
 </style>
 </head>
 <body>
@@ -336,6 +338,7 @@ document.getElementById('toggleSkips').onclick=function(){const l=document.getEl
 </script>
 <footer dir="ltr" style="text-align:center;font-size:.7rem;color:var(--mut);opacity:.7;margin-top:28px">Made by Professor Sirvan</footer>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 let entries=[],cfg={goal:0,cur:'تومان',unit:'t'},type='in',col=null,local=false,ready=false;
@@ -808,17 +811,112 @@ for(const id of ['msg','sMsg','iMsg','bakMsg'])new MutationObserver(()=>{const t
 $('eye').addEventListener('click',()=>{const t=$('kTotal');t.classList.remove('reveal');void t.offsetWidth;t.classList.add('reveal')});
 function start(){ready=true;$('save').disabled=false;$('msg').textContent='';render()}
 function useLocal(){local=true;navigator.storage?.persist?.().catch(()=>{});try{const s=JSON.parse(localStorage.getItem('ledger'));if(s){entries=s.entries;cfg=s.cfg}}catch{}start();$('msg').textContent='اطلاعات فقط در همین مرورگر ذخیره می‌شود.'}
+// ---------- Supabase sync ----------
+const SB_URL='https://czxstnlgomlobzvmzxfz.supabase.co',SB_KEY='sb_publishable_HOmm7kJggSDRUAzKNCUgxg_0abYQMSs';
+const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}},del:k=>{try{localStorage.removeItem(k)}catch{}}};
+function accountBox(text,label,action){
+  const box=el('div','','box'),b=el('button',label);b.type='button';b.onclick=action;
+  box.append(el('div',text,'mut'),b);$('backup').closest('.box').before(box);
+}
+function sbCollection(sb,user){
+  const table=()=>sb.from('records'),cacheKey='sbcache:'+user.id;
+  let rows=new Map(),emit=()=>{},last='';
+  const publish=()=>{
+    const list=[...rows].sort((a,b)=>a[0]<b[0]?-1:1),json=JSON.stringify(list);
+    if(json===last)return;last=json;store.set(cacheKey,json);
+    emit({docs:list.map(([id,d])=>({id,data:()=>d}))});
+  };
+  const check=r=>{if(r.error)throw r.error};
+  let version=0;
+  async function pull(){
+    const seen=version,next=new Map();
+    for(let from=0;;from+=1000){
+      const {data,error}=await table().select('id,data').order('id').range(from,from+999);
+      if(error)throw error;
+      for(const r of data)next.set(r.id,r.data);
+      if(data.length<1000)break;
+    }
+    if(seen!==version)return pull(); // something was saved while reading
+    rows=next;publish();
+  }
+  return {
+    doc:id=>({
+      set:async data=>{check(await table().upsert({user_id:user.id,id,data},{onConflict:'user_id,id'}));version++;rows.set(id,data);publish()},
+      delete:async()=>{check(await table().delete().eq('user_id',user.id).eq('id',id));version++;rows.delete(id);publish()}
+    }),
+    async onSnapshot(next,fail){
+      emit=next;
+      try{
+        await pull();
+        // first sign-in on this device: move its old entries into an empty account, once
+        const old=JSON.parse(store.get('ledger')||'null');
+        if(!rows.size&&old&&old.entries?.length&&!store.get('sbMoved')){
+          const batch=old.entries.map(({id,...data})=>({user_id:user.id,id,data}));
+          if(old.cfg)batch.push({user_id:user.id,id:'settings',data:old.cfg});
+          check(await table().upsert(batch,{onConflict:'user_id,id'}));
+          store.set('sbMoved','1');await pull();
+        }
+        if(!rows.size){last='';publish()}
+      }catch{
+        const cached=store.get(cacheKey);
+        if(cached){rows=new Map(JSON.parse(cached));publish();setTimeout(()=>$('msg').textContent='اینترنت در دسترس نیست؛ آخرین اطلاعات ذخیره‌شده را می‌بینی و ثبت جدید ذخیره نمی‌شود.',0)}
+        else fail();
+      }
+      const refresh=()=>{if(!document.hidden)pull().catch(()=>{})};
+      addEventListener('focus',refresh);addEventListener('online',refresh);document.addEventListener('visibilitychange',refresh);setInterval(refresh,30000);
+    }
+  };
+}
+function loginScreen(sb){
+  const over=el('div','','login'),box=el('div','','box'),mail=el('input',''),pass=el('input',''),msg=el('div','','mut');
+  mail.type='email';mail.placeholder='ایمیل';mail.autocomplete='email';mail.dir='ltr';
+  pass.type='password';pass.placeholder='رمز (حداقل ۶ حرف)';pass.autocomplete='current-password';pass.dir='ltr';
+  msg.setAttribute('role','status');
+  const btn=(t,f,c)=>{const b=el('button',t,c);b.type='button';b.onclick=f;return b};
+  const run=async signUp=>{
+    const cred={email:mail.value.trim(),password:pass.value};
+    if(!cred.email||cred.password.length<6){msg.textContent='ایمیل و رمز حداقل ۶ حرفی را وارد کن.';return}
+    msg.textContent='کمی صبر کن…';
+    const {data,error}=signUp?await sb.auth.signUp({...cred,options:location.protocol==='file:'?{}:{emailRedirectTo:location.origin+location.pathname}}):await sb.auth.signInWithPassword(cred);
+    if(error){msg.textContent=(signUp?'ثبت‌نام نشد: ':'ورود نشد: ')+error.message;return}
+    if(data.session)location.reload();
+    else msg.textContent='ایمیلت را باز کن، لینک تأیید را بزن و بعد «ورود» را بزن.';
+  };
+  box.append(el('b','ورود به WALLET'),mail,pass,btn('ورود',()=>run(false),'go'),btn('ساخت حساب جدید',()=>run(true)),btn('استفاده بدون همگام‌سازی',()=>{store.set('sbSkip','1');location.reload()}),msg);
+  over.append(box);document.body.append(over);
+}
+async function cloud(){
+  const plain=()=>{useLocal();accountBox('همگام‌سازی خاموش است.','ورود و همگام‌سازی',()=>{store.del('sbSkip');location.reload()})};
+  if(store.get('sbSkip'))return plain();
+  if(!window.supabase){
+    if(store.get('sbUser')){$('msg').textContent='اتصال برقرار نشد؛ اینترنت را بررسی کن و صفحه را دوباره باز کن.';return}
+    return useLocal();
+  }
+  const sb=window.supabase.createClient(SB_URL,SB_KEY);
+  const {data}=await sb.auth.getSession(),user=data.session?.user;
+  if(!user){$('msg').textContent='برای ادامه وارد شو.';return loginScreen(sb)}
+  store.set('sbUser','1');
+  col=sbCollection(sb,user);
+  col.onSnapshot(s=>{
+    entries=[];
+    for(const d of s.docs){if(d.id==='settings')cfg={...d.data()};else entries.push({...d.data(),id:d.id})}
+    start();
+  },()=>{$('msg').textContent='اطلاعات خوانده نشد؛ اینترنت و جدول records را بررسی کن.'});
+  accountBox('همگام با حساب '+user.email,'خروج از حساب',async()=>{
+    await sb.auth.signOut({scope:'local'});store.del('sbUser');store.del('sbcache:'+user.id);location.reload();
+  });
+}
 (async()=>{
   const db=window.claude&&await window.claude.use('db'),user=db&&await window.claude.use('user');
   const uid=user&&await user.id();
-  if(!uid)return useLocal();
+  if(!uid)return window.claude?useLocal():cloud();
   col=db.collection('data/users/'+uid);
   col.onSnapshot(s=>{
     entries=[];
     for(const d of s.docs){if(d.id==='settings')cfg={...d.data()};else entries.push({...d.data(),id:d.id})}
     start();
   },()=>{$('msg').textContent='اطلاعات خوانده نشد؛ صفحه را دوباره باز کن.'});
-})().catch(useLocal);
+})().catch(()=>{if(window.claude)useLocal();else $('msg').textContent='اتصال برقرار نشد؛ صفحه را دوباره باز کن.'});
 </script>
 <script>
 (()=>{const bar=document.querySelector('.tabs'),main=document.querySelector('main');if(!bar||!main)return;
