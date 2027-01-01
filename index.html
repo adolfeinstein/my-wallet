@@ -241,45 +241,35 @@ main{touch-action:pan-y}
 @keyframes icCheck{from{clip-path:inset(0 100% 100% 0);opacity:0}to{clip-path:inset(0 0 0 0);opacity:1}}
 @media(prefers-reduced-motion:reduce){#toast,#toast::before,#toast::after{animation:none!important;transition:opacity .2s!important;transform-origin:center}#toast{transform:none}}
 /* login card */
-.login{position:fixed;inset:0;z-index:30;display:flex;overflow:auto;padding:20px;background:#08080df2}
-.login::before,.login::after{content:'';position:fixed;width:300px;height:300px;border-radius:50%;filter:blur(70px);opacity:.45;pointer-events:none;animation:blob 9s ease-in-out infinite alternate}
-.login::before{background:#7b65c9;top:-60px;right:-80px}.login::after{background:#2f6f9f;bottom:-80px;left:-90px;animation-delay:-4s}
-.lcard{position:relative;z-index:1;margin:auto;width:100%;max-width:350px;padding:22px;display:flex;flex-direction:column;gap:12px;text-align:center;border-radius:32px;border:1px solid #ffffff2b;background:linear-gradient(155deg,#ffffff1c,#ffffff08);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);box-shadow:inset 0 1px 0 #ffffff33,0 30px 60px -20px #000;animation:cardIn .7s cubic-bezier(.2,1.2,.3,1) both;transition:border-color .3s,box-shadow .3s}
-.lcard h2{justify-content:center;margin:0;font-size:1.4rem}.lsub{margin:-8px 0 4px;color:var(--mut);font-size:.85rem}
-.buddy{width:112px;height:102px;margin:0 auto;overflow:hidden;animation:float 4s ease-in-out infinite}
-.buddy .face{fill:#b4a5dd;transition:fill .3s}.buddy .pupils{fill:#17161c;transition:transform .15s}
-.buddy .eyes{transform-origin:60px 52px;animation:blink 4.5s infinite}
-.buddy .mouth{fill:none;stroke:#17161c;stroke-width:4;stroke-linecap:round;transition:d .25s}
-.buddy .hands{fill:#9486bd;stroke:#d6cdea;stroke-width:2;transform:translateY(72px);transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
-.reading .pupils{transform:translate(var(--look,0),3px)}
-.secret .hands{transform:translateY(0)}
-.secret.peek .hands{transform:translate(0,22px)}
-.secret.tap .buddy .mouth{d:path('M52 79Q60 74 68 79')}
-.field{position:relative;--str:0}
-.field input{width:100%;height:56px;padding:18px 14px 4px;text-align:left;border-radius:18px}
-.field input[type=password],.field input[type=text]{padding-right:68px}
-.field span{position:absolute;right:14px;top:16px;color:var(--mut);pointer-events:none;transition:.2s}
-.field input:focus+span,.field input:not(:placeholder-shown)+span{top:3px;font-size:.7rem;color:#c5b9e4}
-.field:has(.peekBtn) span{right:auto;left:14px}
-.field:has(.peekBtn)::after{content:'';position:absolute;left:18px;right:18px;bottom:0;height:3px;border-radius:3px;background:linear-gradient(90deg,#d78181,#d6b46a,#4dffa3);transform:scaleX(var(--str));transform-origin:left;transition:transform .25s}
-.field .peekBtn{position:absolute;right:6px;top:6px;width:58px;min-height:44px;padding:0;font-size:.75rem;box-shadow:none}
-.lcard button.enter,.lcard button.make{min-height:50px}
-.lcard button.enter{position:relative;overflow:hidden;background:linear-gradient(135deg,#c5b9e4,#8e7cc4);color:#fff;font-weight:800}
-.lcard button.enter::after{content:'';position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,#ffffff88,transparent);animation:shine 3.2s ease-in-out infinite}
-.lcard button.skip{background:none;border-color:transparent;box-shadow:none;color:var(--mut);font-size:.8rem}
-.lmsg{min-height:1.5em;font-size:.85rem;color:var(--mut)}
-.busy .enter{opacity:.7;pointer-events:none}.busy .buddy{animation:float .6s ease-in-out infinite}
-.lcard.bad{animation:shake .5s;border-color:#ff7a7a99;box-shadow:0 0 30px -6px #ff5f5f88}
-.bad .lmsg{color:#ff9d94}.bad .buddy .face{fill:#f0918a}.bad .buddy .mouth{d:path('M46 82Q60 70 74 82')}.bad .hands{transform:translateY(72px)}
-.lcard.good{animation:pop .5s;border-color:#4dffa399;box-shadow:0 0 34px -6px #4dffa388}
-.good .lmsg{color:#4dffa3}.good .buddy .face{fill:#4dffa3}.good .buddy .mouth{d:path('M42 72Q60 96 78 72')}.good .hands{transform:translateY(72px)}
-@keyframes cardIn{from{opacity:0;transform:translateY(40px) scale(.92)}}
-@keyframes float{50%{transform:translateY(-6px)}}
-@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
-@keyframes shine{55%,100%{left:130%}}
-@keyframes blob{to{transform:translate(40px,60px) scale(1.2)}}
-@keyframes shake{20%,60%{transform:translateX(-11px)}40%,80%{transform:translateX(11px)}}
-@keyframes pop{45%{transform:scale(1.04)}}
+/* login card */
+.login{position:fixed;inset:0;z-index:30;display:flex;overflow:auto;padding:20px;background:#0a0a0ff5}
+.lcard{margin:auto;width:100%;max-width:340px;padding:28px 24px;display:flex;flex-direction:column;text-align:center;border-radius:28px;border:1px solid #ffffff17;background:#14151c;box-shadow:0 30px 60px -30px #000;animation:cardIn .5s cubic-bezier(.2,.8,.2,1) both;transition:border-color .3s}
+.lock{width:52px;height:52px;margin:0 auto 10px;fill:none;stroke:#b4a5dd;stroke-width:2.5;stroke-linecap:round;overflow:visible;transition:stroke .3s}
+.lock circle{fill:#b4a5dd;stroke:none;transition:fill .3s}
+.lock .shackle{transform:translateY(-3px);transform-origin:33px 22px;transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.secret .lock .shackle{transform:none}
+.lcard h2{justify-content:center;margin:0;font-size:1.35rem}
+.lsub{margin:4px 0 18px;min-height:3.4em;color:var(--mut);font-size:.85rem}
+.seg{position:relative;display:flex;padding:4px;margin-bottom:14px;border-radius:16px;background:#0b0c11}
+.seg::before{content:'';position:absolute;top:4px;bottom:4px;right:4px;width:calc(50% - 4px);border-radius:12px;background:#2a2c3a;transition:transform .35s cubic-bezier(.3,1.2,.5,1)}
+.seg[data-n="1"]::before{transform:translateX(-100%)}
+.lcard .seg button{position:relative;flex:1;border:0;background:none;box-shadow:none;color:var(--mut)}
+.lcard .seg button[aria-pressed=true]{color:#fff}
+.field{display:block;margin:0 0 12px;text-align:right;font-size:.8rem;color:var(--mut)}
+.field span{display:block;margin-bottom:6px}
+.field input{width:100%;height:48px;padding:0 14px;text-align:left;border-radius:14px;background:#0b0c11;border:1px solid #ffffff14;box-shadow:none}
+.field input:focus{border-color:#b4a5dd;outline:none}
+.field:nth-of-type(3){max-height:0;margin:0;opacity:0;overflow:hidden;visibility:hidden;transition:.35s}
+.field.open:nth-of-type(3){max-height:90px;margin:0 0 12px;opacity:1;visibility:visible}
+.lcard button.link{background:none;border:0;box-shadow:none;color:var(--mut);font-size:.8rem;font-weight:400}
+.lmsg{min-height:1.7em;margin-bottom:8px;font-size:.85rem;color:var(--mut)}
+.lcard button.enter{min-height:50px;border:0;border-radius:14px;background:#b4a5dd;color:#14151c;font-weight:800;box-shadow:none;margin-bottom:6px}
+.busy .enter{opacity:.6;pointer-events:none;animation:pulse 1s ease-in-out infinite}
+.lcard.bad{animation:shake .45s;border-color:#ff8a8266}.bad .lock{stroke:#ff9d94}.bad .lock circle{fill:#ff9d94}.bad .lmsg{color:#ff9d94}
+.lcard.good{animation:none;border-color:#4dffa366}.good .lock{stroke:#4dffa3}.good .lock circle{fill:#4dffa3}.good .lock .shackle{transform:translateY(-4px) rotate(38deg)}.good .lmsg{color:#4dffa3}
+@keyframes cardIn{from{opacity:0;transform:translateY(16px)}}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@keyframes pulse{50%{opacity:.35}}
 </style>
 </head>
 <body>
@@ -908,48 +898,55 @@ function sbCollection(sb,user){
 function loginScreen(sb){
   const over=el('div','','login'),card=el('div','','lcard'),msg=el('div','','lmsg');
   msg.setAttribute('role','status');
-  card.innerHTML=`<svg class="buddy" viewBox="0 0 120 110" aria-hidden="true">
-<circle class="face" cx="60" cy="58" r="44"/>
-<g class="eyes"><circle cx="44" cy="52" r="9" fill="#fff"/><circle cx="76" cy="52" r="9" fill="#fff"/><g class="pupils"><circle cx="44" cy="53" r="4.5"/><circle cx="76" cy="53" r="4.5"/></g></g>
-<path class="mouth" d="M46 76Q60 86 74 76"/>
-<g class="hands"><circle cx="38" cy="54" r="15"/><circle cx="82" cy="54" r="15"/></g></svg>
-<h2>خوش آمدی</h2><p class="lsub">برای همگام شدن وارد WALLET شو</p>`;
-  const field=(type,label,auto)=>{
-    const wrap=el('div','','field'),i=el('input','');
-    i.type=type;i.placeholder=' ';i.autocomplete=auto;i.dir='ltr';i.required=true;i.setAttribute('aria-label',label);
-    wrap.append(i,el('span',label));return [wrap,i];
-  };
-  const [mailBox,mail]=field('email','ایمیل','email'),[passBox,pass]=field('password','رمز (حداقل ۶ حرف)','current-password');
+  card.innerHTML=`<svg class="lock" viewBox="0 0 48 48" aria-hidden="true"><path class="shackle" d="M15 22V15a9 9 0 0 1 18 0v7"/><rect x="10" y="21" width="28" height="21" rx="7"/><circle cx="24" cy="31" r="2.5"/></svg>`;
+  const title=el('h2',''),sub=el('p','','lsub'),seg=el('div','','seg');
   const btn=(t,f,c)=>{const b=el('button',t,c);b.type='button';b.onclick=f;return b};
-  const peek=btn('نمایش',()=>{const show=pass.type==='password';pass.type=show?'text':'password';peek.textContent=show?'پنهان':'نمایش';card.classList.toggle('peek',show);pass.focus()},'peekBtn');
-  passBox.append(peek);
+  const field=(type,label,auto)=>{
+    const wrap=el('label','','field'),i=el('input','');
+    i.type=type;i.autocomplete=auto;i.dir='ltr';wrap.append(el('span',label),i);return [wrap,i];
+  };
+  const [mailBox,mail]=field('email','ایمیل','email'),[passBox,pass]=field('password','رمز (حداقل ۶ حرف)','current-password'),[againBox,again]=field('password','تکرار رمز','new-password');
+  let signUp=false,busy=false;
   const mood=m=>{card.classList.remove('bad','good');void card.offsetWidth;if(m)card.classList.add(m)};
   const say=(text,m)=>{msg.textContent=text;mood(m)};
-  const look=()=>card.style.setProperty('--look',Math.max(-4,Math.min(4,mail.value.length/3-4))+'px');
-  mail.oninput=()=>{look();say('')};
-  mail.onfocus=()=>{card.classList.add('reading');look()};mail.onblur=()=>card.classList.remove('reading');
+  const peek=btn('نمایش رمز',()=>{const show=pass.type==='password';pass.type=again.type=show?'text':'password';peek.textContent=show?'پنهان کردن رمز':'نمایش رمز'},'link');
+  const submit=btn('',()=>run(),'enter');
+  const setMode=up=>{
+    if(busy)return;
+    signUp=up;seg.dataset.n=up?1:0;
+    tabs.forEach((t,i)=>t.setAttribute('aria-pressed',i===(up?1:0)));
+    title.textContent=up?'ساخت حساب':'خوش آمدی';
+    sub.textContent=up?'بار اول است؟ با ایمیل و یک رمز تازه حساب بساز.':'حساب داری؟ با همان ایمیل و رمز وارد شو.';
+    againBox.classList.toggle('open',up);again.tabIndex=up?0:-1;pass.autocomplete=up?'new-password':'current-password';
+    submit.textContent=up?'ثبت‌نام':'ورود';say('');
+  };
+  const tabs=[btn('ورود',()=>setMode(false)),btn('ثبت‌نام',()=>setMode(true))];
+  seg.append(...tabs);
+  for(const i of [mail,pass,again]){
+    i.oninput=()=>say('');
+    i.onkeydown=e=>{if(e.key==='Enter')run()};
+  }
   passBox.addEventListener('focusin',()=>card.classList.add('secret'));
-  passBox.addEventListener('focusout',e=>{if(!passBox.contains(e.relatedTarget))card.classList.remove('secret')});
-  pass.oninput=()=>{say('');passBox.style.setProperty('--str',Math.min(pass.value.length/10,1));card.classList.remove('tap');void card.offsetWidth;card.classList.add('tap')};
-  let busy=false;
-  const run=async signUp=>{
+  passBox.addEventListener('focusout',()=>card.classList.remove('secret'));
+  async function run(){
     if(busy)return;
     const cred={email:mail.value.trim(),password:pass.value};
-    if(!cred.email||cred.password.length<6)return say('ایمیل و رمز حداقل ۶ حرفی را وارد کن.','bad');
+    if(!mail.validity.valid||!cred.email)return say('ایمیل را درست وارد کن.','bad');
+    if(cred.password.length<6)return say('رمز باید حداقل ۶ حرف باشد.','bad');
+    if(signUp&&again.value!==cred.password)return say('دو رمز یکی نیستند.','bad');
     busy=true;card.classList.add('busy');say('کمی صبر کن…');
     try{
       const {data,error}=signUp?await sb.auth.signUp({...cred,options:location.protocol==='file:'?{}:{emailRedirectTo:location.origin+location.pathname}}):await sb.auth.signInWithPassword(cred);
       if(error){
         const m=error.message;
-        say(/invalid login/i.test(m)?'ایمیل یا رمز اشتباه است.':/already registered/i.test(m)?'این ایمیل قبلاً ثبت شده؛ «ورود» را بزن.':/not confirmed/i.test(m)?'ایمیلت هنوز تأیید نشده است.':(signUp?'ثبت‌نام نشد: ':'ورود نشد: ')+m,'bad');
-      }else if(data.session){say('خوش آمدی!','good');setTimeout(()=>location.reload(),900);return}
-      else say('ایمیلت را باز کن، لینک تأیید را بزن و بعد «ورود» را بزن.');
+        say(/invalid login/i.test(m)?'ایمیل یا رمز اشتباه است. اگر حساب نداری، «ثبت‌نام» را بزن.':/already registered/i.test(m)?'این ایمیل قبلاً ثبت شده؛ از «ورود» استفاده کن.':/not confirmed/i.test(m)?'ایمیلت هنوز تأیید نشده است.':(signUp?'ثبت‌نام نشد: ':'ورود نشد: ')+m,'bad');
+      }else if(data.session){say(signUp?'حسابت ساخته شد!':'خوش آمدی!','good');setTimeout(()=>location.reload(),900);return}
+      else say('ایمیلت را باز کن، لینک تأیید را بزن و بعد وارد شو.');
     }catch{say('اتصال برقرار نشد؛ اینترنت را بررسی کن.','bad')}
     busy=false;card.classList.remove('busy');
-  };
-  for(const i of [mail,pass])i.onkeydown=e=>{if(e.key==='Enter')run(false)};
-  card.append(mailBox,passBox,msg,btn('ورود',()=>run(false),'enter'),btn('ساخت حساب جدید',()=>run(true),'make'),btn('استفاده بدون همگام‌سازی',()=>{store.set('sbSkip','1');location.reload()},'skip'));
-  over.append(card);document.body.append(over);
+  }
+  card.append(title,sub,seg,mailBox,passBox,againBox,peek,msg,submit,btn('استفاده بدون همگام‌سازی',()=>{store.set('sbSkip','1');location.reload()},'link'));
+  over.append(card);document.body.append(over);setMode(false);
 }
 async function cloud(){
   const plain=()=>{useLocal();accountBox('همگام‌سازی خاموش است.','ورود و همگام‌سازی',()=>{store.del('sbSkip');location.reload()})};
